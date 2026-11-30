@@ -1,0 +1,12 @@
+# yt-dlp's config, linked to ~/.config/yt-dlp/config by hm/xdg/default.nix.
+# yt-dlp itself is not from Nix: it is the official macOS build in
+# ~/.local/bin, so that yt-dlp -U can update it.
+
+# yt-dlp needs a JavaScript runtime for full YouTube support, and by default
+# it looks only for deno. Bun comes from hm/home/packages.nix.
+--js-runtimes bun
+
+# Use the logins of Chrome's default profile, read fresh on each run.
+# Do not add --cookies FILE here: together with this option it writes all of
+# Chrome's cookies, for every site, in plain text to FILE when yt-dlp ends.
+--cookies-from-browser chrome

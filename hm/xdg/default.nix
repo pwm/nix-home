@@ -4,6 +4,8 @@
   configFile = {
     "litellm/config.yaml".source = ../programs/litellm/config.yaml;
 
+    "yt-dlp/config".source = ../programs/yt-dlp/config;
+
     "fish/functions" = {
       source = ../programs/fish/functions;
       recursive = true;

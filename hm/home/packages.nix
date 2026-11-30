@@ -85,7 +85,6 @@ with pkgs; [
   tree
   wget
   yq-go
-  yt-dlp
   zellij
   zenith
 ] ++ lib.optionals stdenv.hostPlatform.isDarwin [

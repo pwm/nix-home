@@ -29,10 +29,6 @@ let
           codex = import ./pkgs/codex.nix { pkgs = agents; };
           omp = import ./pkgs/omp.nix { pkgs = agents; };
         })
-      # Pin yt-dlp to latest nixpkgs to get the latest version
-      (_final: _prev: {
-        yt-dlp = (import sources.yt-dlp-nixpkgs-pin { inherit system; }).yt-dlp;
-      })
     ];
   };
 

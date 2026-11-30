@@ -110,7 +110,7 @@ tests/devserver-check.sh
 
 ## Architecture
 
-- `default.nix` - Entry point; imports pinned nixpkgs via niv, applies overlays (VSCode, coding agents, yt-dlp pins), and passes config to `hm/`
+- `default.nix` - Entry point; imports pinned nixpkgs via niv, applies overlays (VSCode, coding agents), and passes config to `hm/`
 - `hm/default.nix` - Home-manager module root; enables fonts for desktop profiles and imports home, nix, programs, and xdg submodules
 - `hm/programs/` - Individual program configurations (alacritty, fish, git, neovim, vscode, etc.)
 - `hm/programs/vscode/extensions.json` and `extensions.nix` - One extension catalogue and platform selection for desktop and Remote SSH; native variants share a version and have per-platform hashes

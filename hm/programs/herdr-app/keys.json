@@ -98,6 +98,8 @@
     "cmd-a": "terminal.select_all",
     "cmd-c": "terminal.copy",
     "cmd-v": "terminal.paste",
+    "cmd-f11": "terminal.copy",
+    "cmd-f12": "terminal.paste",
     "ctrl-v": "terminal.paste_image",
     "alt-left": "tab.prev",
     "alt-right": "tab.next",

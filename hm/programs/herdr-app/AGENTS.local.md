@@ -19,6 +19,8 @@ upgrade. Add them by hand.
   and the left one types the British layout's characters (`#` is left Option+3).
 - `alt-left` and `alt-right` switch tabs, also in the `terminal` section, in
   place of the default word jumps.
+- `cmd-f11` copies and `cmd-f12` pastes in a terminal, as in Alacritty
+  (`hm/programs/alacritty/alacritty.toml`).
 - The app has no prefix key, so Rodeo's `ctrl+b` keys are not here.
 
 These Rodeo keys have no app command yet:

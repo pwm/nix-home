@@ -74,6 +74,9 @@ with pkgs; [
   restish
   ripgrep
   rodeo
+  (writeShellScriptBin "rodeo-resize" ''
+    exec ${python3}/bin/python3 ${../../libexec/rodeo-resize.py} ${herdr-core}/bin/hc "$@"
+  '')
   scc
   sd
   shellcheck

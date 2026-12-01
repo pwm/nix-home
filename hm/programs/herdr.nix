@@ -10,12 +10,27 @@
 { lib, ... }:
 {
   # Both clients understand the same built-in actions and sidebar settings.
-  # The custom shell commands call the original TUI's server.
+  # Rodeo runs shell bindings on the focused pane's Core machine.
   xdg.configFile."rodeo/config.toml".source =
     let tui = builtins.fromTOML (builtins.readFile ./herdr/config.toml);
     in (pkgs.formats.toml { }).generate "rodeo-config.toml" {
       inherit (tui) ui;
-      keys = builtins.removeAttrs tui.keys [ "command" ];
+      keys = (builtins.removeAttrs tui.keys [ "command" ]) // {
+        command = [
+          {
+            key = [ "alt+=" "alt+plus" ];
+            type = "shell";
+            command = ''"$HOME/.nix-profile/bin/rodeo-resize" grow'';
+            description = "grow pane";
+          }
+          {
+            key = "alt+minus";
+            type = "shell";
+            command = ''"$HOME/.nix-profile/bin/rodeo-resize" shrink'';
+            description = "shrink pane";
+          }
+        ];
+      };
     };
 
   home.activation.herdrIntegrations = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

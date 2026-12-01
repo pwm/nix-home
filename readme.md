@@ -85,8 +85,11 @@ on the Mac. It runs Rodeo on the server over SSH. The equivalent command is
 are saved on the server and appear in Herdr's native app when connected to
 that machine. Detach with `Ctrl+b` then `d`. The agents keep running.
 Home Manager shares Herdr's built-in key bindings and sidebar settings with
-Rodeo. The custom grow/shrink and workspace-reorder commands use the original
-TUI's server. Use `Ctrl+N` for Rodeo's resize mode. [Rodeo](https://github.com/lukeed/rodeo)
+Rodeo. Reload key bindings in an open Rodeo window with `Ctrl+b` then `Shift+r`.
+`Alt++` or `Alt+=` grows the focused pane and `Alt+-` shrinks it. On the Mac,
+use the right Option key. Other clients see the new split sizes.
+`Ctrl+N` opens directional resize mode. The workspace-reorder shortcuts use the
+original TUI's server. [Rodeo](https://github.com/lukeed/rodeo)
 
 From the Mac, `pml-dev herdr` opens a local Herdr TUI with the dev server's
 saved Core workspaces, tabs and pane splits. Each pane attaches over SSH to

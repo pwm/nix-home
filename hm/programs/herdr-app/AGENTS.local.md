@@ -33,4 +33,6 @@ which moves the space and closes itself. Both are built from
 `~/nix-home/hm/programs/herdr-app/move-space.js`.
 
 `settings.json` sets `telemetry` to `false`: the app sends no anonymous usage
-data.
+data. It also sets the terminal font to JetBrains Mono at 16, as in Alacritty.
+A running app did not apply these after `hm switch` replaced the link (keys
+did); quit and reopen it (Cmd+Q) after changing them.

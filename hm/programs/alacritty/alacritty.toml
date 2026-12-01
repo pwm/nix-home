@@ -13,9 +13,10 @@ osc52 = "CopyPaste"
 [font]
 size = 16.0
 
-# fc-scan ~/Library/Fonts/HomeManager/truetype/FiraCode-VF.ttf
+# The same font and size as the Herdr Mac app (hm/programs/herdr-app/settings.json)
+# fc-scan ~/Library/Fonts/HomeManager/opentype/JetBrainsMono-Regular.otf
 [font.normal]
-family = "Fira Code"
+family = "JetBrains Mono"
 style = "Regular"
 
 [keyboard]

@@ -20,7 +20,7 @@ let
         (if pkgs.stdenv.hostPlatform.isDarwin then "/Users/profile-check" else "/home/profile-check");
       names = map pkgs.lib.getName module.home.packages;
       has = name: builtins.elem name names;
-      guiPackages = [ "vscode" "inkscape" "sqlitebrowser" "fira-code" "fira-code-symbols" ];
+      guiPackages = [ "vscode" "inkscape" "sqlitebrowser" "fira-code" "fira-code-symbols" "jetbrains-mono" ];
       agentFiles = [
         ".claude/CLAUDE.md"
         ".codex/AGENTS.md"

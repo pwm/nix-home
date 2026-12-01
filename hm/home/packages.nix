@@ -104,8 +104,11 @@ with pkgs; [
     printf '\e]52;c;%s\a' "$(${coreutils}/bin/base64 -w0)" > /dev/tty
   '')
 ] ++ lib.optionals desktop [
+  # VS Code's font
   fira-code
   fira-code-symbols
+  # Alacritty's font; the Herdr Mac app ships its own copy
+  jetbrains-mono
   inkscape
   sqlitebrowser
   vscode

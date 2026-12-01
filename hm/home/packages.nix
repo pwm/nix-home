@@ -72,6 +72,9 @@ with pkgs; [
   (writeShellScriptBin "rodeo-resize" ''
     exec ${python3}/bin/python3 ${../../libexec/rodeo-resize.py} ${herdr-core}/bin/hc "$@"
   '')
+  (writeShellScriptBin "rodeo-move-workspace" ''
+    exec ${python3}/bin/python3 ${../../libexec/rodeo-move-workspace.py} ${herdr-core}/bin/hc "$@"
+  '')
   scc
   sd
   shellcheck

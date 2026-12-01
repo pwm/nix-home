@@ -98,3 +98,20 @@ key = "alt+minus"
 type = "shell"
 command = '"$HOME/.nix-profile/bin/rodeo-resize" shrink'
 description = "shrink pane"
+
+# alt+shift+up/down move the focused workspace one place up or down in the
+# sidebar, next to alt+up/down that switch workspaces. Rodeo has no action
+# for this, so rodeo-move-workspace (libexec/rodeo-move-workspace.py) swaps it
+# with its neighbour in the shared Core layout. The first and last workspace
+# stay put. Neovim's visual-mode line copies on these keys do not get through.
+[[keys.command]]
+key = "alt+shift+up"
+type = "shell"
+command = '"$HOME/.nix-profile/bin/rodeo-move-workspace" up'
+description = "move workspace up"
+
+[[keys.command]]
+key = "alt+shift+down"
+type = "shell"
+command = '"$HOME/.nix-profile/bin/rodeo-move-workspace" down'
+description = "move workspace down"

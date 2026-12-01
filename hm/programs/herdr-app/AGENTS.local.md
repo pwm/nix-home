@@ -24,6 +24,6 @@ upgrade. Add them by hand.
 These Rodeo keys have no app command yet:
 
 - `alt+=` and `alt+-` (grow or shrink the pane on all sides): drag a divider.
+- `alt+shift+up` and `alt+shift+down` (move the workspace): drag the space in
+  the sidebar.
 - `ctrl+n` (resize mode), `prefix+;` (last pane) and detach.
-
-To move a workspace, drag it in the sidebar.

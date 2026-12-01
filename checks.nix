@@ -37,7 +37,7 @@ let
       zellijAutoStart = pkgs.lib.hasInfix "setup --generate-auto-start fish" cfg.programs.fish.interactiveShellInit;
     in
     assert cfg.home.homeDirectory == expectedHome;
-    assert builtins.all has [ "claude-code" "codex" "omp" "fff-mcp" "fish" "zellij" "herdr-core" "rodeo" "rodeo-resize" ];
+    assert builtins.all has [ "claude-code" "codex" "omp" "fff-mcp" "fish" "zellij" "herdr-core" "rodeo" "rodeo-resize" "rodeo-move-workspace" ];
     # The Herdr TUI is retired: Rodeo on Herdr Core replaced it on every machine.
     assert !builtins.any has [ "herdr" "herdr-resize" "herdr-move-workspace" ];
     assert builtins.all (name: has name == desktop) guiPackages;

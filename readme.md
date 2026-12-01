@@ -90,8 +90,12 @@ panes with `pml-dev rodeo`, not from the Mac's Rodeo.
 Reload key bindings in an open Rodeo window with `Ctrl+b` then `Shift+r`.
 `Alt++` or `Alt+=` grows the focused pane and `Alt+-` shrinks it. On the Mac,
 use the right Option key. Other clients see the new split sizes.
-`Ctrl+N` opens directional resize mode. Rodeo has no key to move a workspace;
-drag it in the Herdr Mac app. [Rodeo](https://github.com/lukeed/rodeo)
+`Ctrl+N` opens directional resize mode. `Alt+Shift+Up` and `Alt+Shift+Down`
+move the focused workspace one place up or down in the sidebar. Rodeo has no
+action for this, so `rodeo-move-workspace` changes the order in Core's shared
+layout, which other Rodeo windows also show. Rodeo keeps a repository's
+worktree workspaces together, so a workspace may not visibly move past such a
+group. [Rodeo](https://github.com/lukeed/rodeo)
 
 The native mobile app reaches the same Core terminals by name. The dev server
 runs Herdr Core. Home Manager links `~/.local/bin/herdr-core`

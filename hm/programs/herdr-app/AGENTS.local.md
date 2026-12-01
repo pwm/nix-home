@@ -23,7 +23,6 @@ upgrade. Add them by hand.
 
 These Rodeo keys have no app command yet:
 
-- `alt+=` and `alt+-` (grow or shrink the pane on all sides): drag a divider.
 - `ctrl+n` (resize mode), `prefix+;` (last pane) and detach.
 
 `alt-shift-up` and `alt-shift-down` move the shown space one place in the
@@ -31,6 +30,12 @@ sidebar, as in Rodeo. `space.move` takes only a position, so each key opens a
 one-shot mod with `mod.open` (`mods/move-space-up/` and `mods/move-space-down/`),
 which moves the space and closes itself. Both are built from
 `~/nix-home/hm/programs/herdr-app/move-space.js`.
+
+`alt-=` (also `alt-+`) and `alt--` grow and shrink the focused pane on every
+side with a neighbour, as in Rodeo. `pane.resize` moves only one border and a
+mod gets no pane positions, so the one-shot mods `pane-grow` and `pane-shrink`
+(from `resize-pane.js`) run Rodeo's `rodeo-resize` on the space's machine,
+which changes the split sizes in that machine's Core layout.
 
 `settings.json` sets `telemetry` to `false`: the app sends no anonymous usage
 data. It also sets the terminal font to JetBrains Mono at 16, as in Alacritty.

@@ -73,6 +73,9 @@
     "alt-down": "space.next",
     "alt-shift-up": "mod.open:move-space-up",
     "alt-shift-down": "mod.open:move-space-down",
+    "alt-=": "mod.open:pane-grow",
+    "alt-+": "mod.open:pane-grow",
+    "alt--": "mod.open:pane-shrink",
     "alt-shift-left": {
       "command": "tab.move",
       "args": {

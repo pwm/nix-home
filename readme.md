@@ -113,8 +113,10 @@ The Herdr Mac app is a manual install that updates itself. Its config folder is
 `settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with
 Rodeo's Zellij Alt keys and the right Option key as Alt. Anonymous usage data
 is off (`"telemetry": false`). The app's Settings screen and zoom keys cannot
-save there. `Alt+Shift+Up` and `Alt+Shift+Down` move the shown workspace, as in
-Rodeo, through two small app mods built from `move-space.js`.
+save there. `Alt+Shift+Up` and `Alt+Shift+Down` move the shown workspace, and
+`Alt+=` and `Alt+-` grow and shrink the focused pane, as in Rodeo, through small
+one-shot app mods built from `move-space.js` and `resize-pane.js`. The pane
+mods run `rodeo-resize`.
 `AGENTS.local.md` lists the Rodeo keys that have no app command.
 
 Rodeo owns agent notifications: the priority sidebar puts agents needing input

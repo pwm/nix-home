@@ -1,18 +1,25 @@
 { pkgs, config }:
 let
-  # The Herdr Mac app's Alt+Shift+Up/Down mods (hm/programs/herdr-app/move-space.js).
-  # Link single files: the app writes jsconfig.json and .d.ts files beside them.
-  moveSpace = direction: step:
-    let dir = "herdr-app/mods/move-space-${direction}";
-    in {
-      "${dir}/main.js".text = builtins.replaceStrings [ "const step = -1;" ] [ "const step = ${step};" ]
-        (builtins.readFile ../programs/herdr-app/move-space.js);
-      "${dir}/mod.json".text = builtins.toJSON {
-        place = "none";
-        title = "Move space ${direction}";
-        overlay = { width = 1; height = 1; };
-      };
+  # One-shot Herdr Mac app mods: a key opens one with mod.open, it acts and
+  # closes. Each source file in hm/programs/herdr-app/ makes two mods, the
+  # second with one line changed. Link single files: the app writes
+  # jsconfig.json and .d.ts files beside them.
+  oneShotMod = name: source: from: to: {
+    "herdr-app/mods/${name}/main.js".text =
+      builtins.replaceStrings [ from ] [ to ] (builtins.readFile source);
+    "herdr-app/mods/${name}/mod.json".text = builtins.toJSON {
+      place = "none";
+      title = name;
+      overlay = { width = 1; height = 1; };
     };
+  };
+  moveSpace = ../programs/herdr-app/move-space.js;
+  resizePane = ../programs/herdr-app/resize-pane.js;
+  appMods =
+    oneShotMod "move-space-up" moveSpace "" ""
+    // oneShotMod "move-space-down" moveSpace "const step = -1;" "const step = 1;"
+    // oneShotMod "pane-grow" resizePane "" ""
+    // oneShotMod "pane-shrink" resizePane ''const mode = "grow";'' ''const mode = "shrink";'';
 in
 {
   enable = true;
@@ -45,5 +52,5 @@ in
     "herdr-app/keys.json".source = ../programs/herdr-app/keys.json;
     "herdr-app/settings.json".source = ../programs/herdr-app/settings.json;
     "herdr-app/AGENTS.local.md".source = ../programs/herdr-app/AGENTS.local.md;
-  } // moveSpace "up" "-1" // moveSpace "down" "1");
+  } // appMods);
 }

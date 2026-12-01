@@ -62,7 +62,7 @@ let
       == (desktop && pkgs.stdenv.hostPlatform.isDarwin);
     assert builtins.all
       (dir: builtins.hasAttr "herdr-app/mods/${dir}/main.js" cfg.xdg.configFile
-        == (desktop && pkgs.stdenv.hostPlatform.isDarwin)) [ "move-space-up" "move-space-down" ];
+        == (desktop && pkgs.stdenv.hostPlatform.isDarwin)) [ "move-space-up" "move-space-down" "pane-grow" "pane-shrink" ];
     assert !(builtins.hasAttr "herdrIntegrations" cfg.home.activation);
     assert builtins.hasAttr ".local/bin/herdr-core" cfg.home.file;
     assert builtins.hasAttr "alacrittyPrivacyReminder" cfg.home.activation

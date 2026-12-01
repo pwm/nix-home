@@ -106,8 +106,7 @@ Core and Rodeo have their own upstream release pins. Run `bump-herdr core` or
 `bump-herdr rodeo`, review the changed pin, then run `hm switch`. Each command
 also accepts a release number. Rodeo uses its GitHub release binaries. Core
 uses the checksums in Herdr's release manifest. nix-home no longer installs
-the Herdr TUI (retired on 2026-12-01). Its old logs and sessions stay in
-`~/.config/herdr/` until you delete them. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
+the Herdr TUI (retired on 2026-12-01). [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
 
 The Herdr Mac app is a manual install that updates itself. Its config folder is
 `~/.config/herdr-app/`. Home Manager links only its `keys.json`,

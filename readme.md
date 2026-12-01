@@ -79,6 +79,18 @@ session and `pml-dev herdr` to its herdr (see `pml-dev --help`). Each `hm switch
 integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
 after a server restart; `~/.codex-me` stays without them.
 
+The profile also installs Herdr Core (`hc`), the terminal server the native
+Herdr mobile app reaches over SSH. Home Manager links `~/.local/bin/herdr-core`
+for SSH commands whose PATH omits Nix. Herdr TUI (`herdr`) owns its own workspaces
+and panes. To work on a new Core agent from both clients, run
+`hc run --bg --name my-agent -- codex` in the project directory, then
+`hc attach my-agent` in a TUI pane. Open the same terminal on the phone.
+Each program has its own upstream release pin. Run `bump-herdr tui` or
+`bump-herdr core`, review the changed pin, then run `hm switch`. Either
+command also accepts a release number. The TUI uses the nixpkgs build recipe
+and pins its source, Cargo and Zig dependencies. Core uses the checksums in
+Herdr's release manifest. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
+
 Herdr owns agent notifications: the priority sidebar puts agents needing input
 first, native desktop banners wait one second, and sounds are off. Mac profiles
 include `terminal-notifier`; clicking its banner can bring Alacritty forward.
@@ -232,12 +244,9 @@ hm switch
 
 ## Coding agents
 
-`claude-code`, `codex` and `herdr` (an agent multiplexer) come from one pin
-that tracks nixpkgs `master` (not `nixos-unstable`), as `master` gets the
-newest agent versions days before they land on the unstable channel.
-`claude-code` and `codex` take only their build recipes from that pin, their
-versions are set in `pkgs/` (see below). The `-b master` flag keeps the pin on
-`master` and is idempotent, so just run:
+Claude Code, Codex and Herdr TUI share a build-recipe pin that tracks
+nixpkgs `master`. Each has its own upstream release version in `pkgs/`.
+Update the build recipes with the following commands.
 
 ```
 niv update claude-code-nixpkgs-pin -b master

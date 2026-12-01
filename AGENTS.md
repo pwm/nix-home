@@ -51,6 +51,14 @@ Bump OMP to the latest upstream release (rewrites the version and checksums in `
 bump-omp
 ```
 
+Update the Herdr TUI or Herdr Core upstream release independently. Either
+command accepts an optional stable version. Review the pin and run `hm switch`.
+
+```
+bump-herdr tui
+bump-herdr core
+```
+
 Start, check or stop the LiteLLM gateway that OMP's GLM model uses
 (`127.0.0.1:4000`, in a detached Screen session; `status` exits 0 only when it
 is healthy):

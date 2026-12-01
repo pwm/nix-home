@@ -11,6 +11,8 @@
   # Share personal instructions across agents. Their mutable settings stay
   # outside Home Manager because the applications update them at runtime.
   file = {
+    # Herdr's SSH client tries this location when the remote PATH lacks Nix.
+    ".local/bin/herdr-core".source = "${pkgs.herdr-core}/bin/herdr-core";
     ".claude/CLAUDE.md".source = ../programs/claude/CLAUDE.md;
     ".codex/AGENTS.md".source = ../programs/claude/CLAUDE.md;
     ".codex-me/AGENTS.md".source = ../programs/claude/CLAUDE.md;

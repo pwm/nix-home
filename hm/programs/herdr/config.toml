@@ -5,7 +5,7 @@
 onboarding = false
 
 [update]
-# Nix sets the version (the coding agents pin in default.nix)
+# nix-home pins this release in pkgs/herdr.json.
 version_check = false
 
 [ui]

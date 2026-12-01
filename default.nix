@@ -16,15 +16,16 @@ let
       # claude-code and codex go one step further and take their versions
       # from upstream, see pkgs/claude-code.nix and pkgs/codex.nix.
       # omp uses the official release binary, see pkgs/omp.nix.
-      # fff-mcp (the file search MCP server used with claude-code) and herdr
-      # (the agent multiplexer) ride the same pin so they stay as new as the
-      # agents. The pin is imported once, each import evaluates a full nixpkgs.
+      # The two Herdr runtimes also track their own upstream releases.
+      # Import the shared nixpkgs base once.
       (_final: _prev:
         let
           agents = import sources.claude-code-nixpkgs-pin { inherit system; };
         in
         {
-          inherit (agents) fff-mcp herdr;
+          inherit (agents) fff-mcp;
+          herdr = import ./pkgs/herdr.nix { pkgs = agents; };
+          herdr-core = import ./pkgs/herdr-core.nix { pkgs = agents; };
           claude-code = import ./pkgs/claude-code.nix { pkgs = agents; };
           codex = import ./pkgs/codex.nix { pkgs = agents; };
           omp = import ./pkgs/omp.nix { pkgs = agents; };

@@ -35,6 +35,7 @@ with pkgs; [
   graph-easy
   graphviz
   herdr
+  herdr-core
   # Zellij's Alt+= / Alt+- for herdr, see hm/programs/herdr/config.toml
   (import ../../pkgs/herdr-resize.nix { inherit pkgs; })
   # Alt+Shift+Up / Alt+Shift+Down move the active herdr workspace

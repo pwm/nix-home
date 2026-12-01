@@ -16,7 +16,7 @@ let
       # claude-code and codex go one step further and take their versions
       # from upstream, see pkgs/claude-code.nix and pkgs/codex.nix.
       # omp uses the official release binary, see pkgs/omp.nix.
-      # The two Herdr runtimes also track their own upstream releases.
+      # Herdr TUI, Herdr Core and the Rodeo client have independent release pins.
       # Import the shared nixpkgs base once.
       (_final: _prev:
         let
@@ -26,6 +26,7 @@ let
           inherit (agents) fff-mcp;
           herdr = import ./pkgs/herdr.nix { pkgs = agents; };
           herdr-core = import ./pkgs/herdr-core.nix { pkgs = agents; };
+          rodeo = import ./pkgs/rodeo.nix { pkgs = agents; };
           claude-code = import ./pkgs/claude-code.nix { pkgs = agents; };
           codex = import ./pkgs/codex.nix { pkgs = agents; };
           omp = import ./pkgs/omp.nix { pkgs = agents; };

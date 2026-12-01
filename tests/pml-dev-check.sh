@@ -224,6 +224,16 @@ run herdr pml
 ok "herdr refuses a session name without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
 
+run rodeo
+ok "rodeo opens the server's Home Manager binary in an SSH terminal" \
+  "$([[ $status == 0 && $argv == "$(printf '%s\n' ssh -t pml-dev 'exec ~/.nix-profile/bin/rodeo')" ]] && echo true)"
+DEVSERVER_HOST=devbox run rodeo
+ok "rodeo honors the selected SSH host" \
+  "$([[ $status == 0 && $argv == "$(printf '%s\n' ssh -t devbox 'exec ~/.nix-profile/bin/rodeo')" ]] && echo true)"
+run rodeo pml
+ok "rodeo refuses a workspace argument without connecting" \
+  "$([[ $status == 1 && -z $calls ]] && echo true)"
+
 "$root/tests/pml-dev-herdr-check.py"
 
 echo "$passed passed, $failed failed"

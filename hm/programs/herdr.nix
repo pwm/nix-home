@@ -9,6 +9,15 @@
 { pkgs }:
 { lib, ... }:
 {
+  # Both clients understand the same built-in actions and sidebar settings.
+  # The custom shell commands call the original TUI's server.
+  xdg.configFile."rodeo/config.toml".source =
+    let tui = builtins.fromTOML (builtins.readFile ./herdr/config.toml);
+    in (pkgs.formats.toml { }).generate "rodeo-config.toml" {
+      inherit (tui) ui;
+      keys = builtins.removeAttrs tui.keys [ "command" ];
+    };
+
   home.activation.herdrIntegrations = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     for target in claude:.claude codex:.codex omp:.omp/agent; do
       if [[ -d $HOME/''${target#*:} ]]; then

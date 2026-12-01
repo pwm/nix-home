@@ -37,7 +37,7 @@ let
       zellijAutoStart = pkgs.lib.hasInfix "setup --generate-auto-start fish" cfg.programs.fish.interactiveShellInit;
     in
     assert cfg.home.homeDirectory == expectedHome;
-    assert builtins.all has [ "claude-code" "codex" "omp" "fff-mcp" "fish" "zellij" "herdr" "herdr-core" "herdr-resize" "herdr-move-workspace" ];
+    assert builtins.all has [ "claude-code" "codex" "omp" "fff-mcp" "fish" "zellij" "herdr" "herdr-core" "rodeo" "herdr-resize" "herdr-move-workspace" ];
     assert builtins.all (name: has name == desktop) guiPackages;
     assert cfg.programs.alacritty.enable == desktop;
     assert cfg.programs.vscode.enable == desktop;
@@ -54,6 +54,7 @@ let
     assert zellijAutoStart == desktop;
     assert (pkgs.lib.hasInfix "zellij_autostart" cfg.programs.fish.interactiveShellInit) == desktop;
     assert builtins.hasAttr "herdr" cfg.xdg.configFile;
+    assert builtins.hasAttr "rodeo/config.toml" cfg.xdg.configFile;
     assert builtins.hasAttr "herdrIntegrations" cfg.home.activation;
     assert builtins.hasAttr ".local/bin/herdr-core" cfg.home.file;
     assert builtins.hasAttr "alacrittyPrivacyReminder" cfg.home.activation

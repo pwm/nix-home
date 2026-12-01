@@ -73,6 +73,7 @@ with pkgs; [
   qpdf
   restish
   ripgrep
+  rodeo
   scc
   sd
   shellcheck

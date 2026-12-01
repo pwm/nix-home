@@ -79,6 +79,15 @@ session. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
 integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
 after a server restart; `~/.codex-me` stays without them.
 
+For a live window into the dev server's Core workspaces, run `pml-dev rodeo`
+on the Mac. It runs Rodeo on the server over SSH. The equivalent command is
+`ssh -t pml-dev '~/.nix-profile/bin/rodeo'`. New workspaces, tabs and splits
+are saved on the server and appear in Herdr's native app when connected to
+that machine. Detach with `Ctrl+b` then `d`. The agents keep running.
+Home Manager shares Herdr's built-in key bindings and sidebar settings with
+Rodeo. The custom grow/shrink and workspace-reorder commands use the original
+TUI's server. Use `Ctrl+N` for Rodeo's resize mode. [Rodeo](https://github.com/lukeed/rodeo)
+
 From the Mac, `pml-dev herdr` opens a local Herdr TUI with the dev server's
 saved Core workspaces, tabs and pane splits. Each pane attaches over SSH to
 its existing Core terminal. Detach from the laptop view with the usual Herdr
@@ -89,9 +98,10 @@ The native mobile app reaches the same Core terminals by name. The dev server
 runs Herdr Core. Home Manager links `~/.local/bin/herdr-core`
 for SSH commands whose PATH omits Nix. To start a new agent in Core, run
 `hc run --bg --name my-agent -- codex` in its project directory on the server.
-Each program has its own upstream release pin. Run `bump-herdr tui` or
-`bump-herdr core`, review the changed pin, then run `hm switch`. Either
-command also accepts a release number. The TUI uses the nixpkgs build recipe
+Each program has its own upstream release pin. Run `bump-herdr tui`,
+`bump-herdr core` or `bump-herdr rodeo`, review the changed pin, then run
+`hm switch`. Each command also accepts a release number. Rodeo uses its
+GitHub release binaries. The TUI uses the nixpkgs build recipe
 and pins its source, Cargo and Zig dependencies. Core uses the checksums in
 Herdr's release manifest. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
 

@@ -51,12 +51,13 @@ Bump OMP to the latest upstream release (rewrites the version and checksums in `
 bump-omp
 ```
 
-Update the Herdr TUI or Herdr Core upstream release independently. Either
+Update the Herdr TUI, Herdr Core or Rodeo upstream release independently. Each
 command accepts an optional stable version. Review the pin and run `hm switch`.
 
 ```
 bump-herdr tui
 bump-herdr core
+bump-herdr rodeo
 ```
 
 Start, check or stop the LiteLLM gateway that OMP's GLM model uses
@@ -140,7 +141,7 @@ tests/devserver-check.sh
 - `pkgs/herdr-move-workspace.nix` - Moves the active herdr workspace one place up or down in the sidebar through herdr's socket API (`workspace.move`, which has no key action or CLI command), bound to Alt+Shift+Up and Alt+Shift+Down in `hm/programs/herdr/config.toml`
 - `checks.nix` - Home Manager evaluation checks for Mac desktop, Linux headless and home/profile overrides
 - `bin/hm-install` - Initial setup script requiring `-n <git_name> -e <git_email>`, with optional `--headless`; uses the actual home and checkout paths
-- `bin/pml-dev` - Mac helper for the remote PML workstation through the `pml-dev` SSH alias (another server through `DEVSERVER_HOST` and `DEVSERVER_SESSION`). `zellij` attaches to its Zellij session and `herdr` shows its saved Core workspaces in a laptop-local Herdr TUI with SSH-attached panes. The helper also forwards a loopback port, copies files, and uploads a screenshot (the newest, one chosen with `--pick` in fzf, or a given file) to `~/shots` and puts its server path on the clipboard for an agent prompt. `tests/pml-dev-check.sh` holds its offline controls.
+- `bin/pml-dev` - Mac helper for the remote PML workstation through the `pml-dev` SSH alias (another server through `DEVSERVER_HOST` and `DEVSERVER_SESSION`). `rodeo` opens the server's live Core workspaces over SSH. `zellij` attaches to its Zellij session and `herdr` shows its saved Core workspaces in a laptop-local Herdr TUI with SSH-attached panes. The helper also forwards a loopback port, copies files, and uploads a screenshot (the newest, one chosen with `--pick` in fzf, or a given file) to `~/shots` and puts its server path on the clipboard for an agent prompt. `tests/pml-dev-check.sh` holds its offline controls.
 - `bin/pml-db` - Mac helper that serves the remote PML PostgreSQL at `127.0.0.1:15432` through the `pml-db` SSH host alias (socat, one ssh session per connection)
 - `bin/pml-dash` - Mac helper that runs `~/pml-load/publish.sh` then `~/pml-load/browse.sh` on `pml-dev`, forwarding remote `127.0.0.1:8766` to the same local port
 - `devserver/` - Generic playbook for setting up a new Linux server for work with coding agents and moving the work of the checkouts in `PROJECTS` there (server and account setup, clones, MCP registration functions, Git, Claude Code, Codex and OMP migration); it names no project, and each project keeps its own steps in its own repository (PML: `scripts/devserver/`); `devserver/README.md` gives the order, `tests/devserver-check.sh` its offline controls, with the stand-in agent commands of `tests/agent-stubs.sh`

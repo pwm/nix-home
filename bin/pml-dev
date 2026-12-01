@@ -5,6 +5,7 @@
 #   pml-dev zellij [SESSION]     attach to the remote Zellij session (default `pml`), creating it if needed
 #   pml-dev herdr                open the laptop Herdr workspace view, with panes attached to
 #                                existing Core terminals on the server over SSH
+#   pml-dev rodeo                open the server's live Core workspaces in Rodeo over SSH
 #   pml-dev forward PORT         show remote 127.0.0.1:PORT at local 127.0.0.1:PORT (Ctrl-C stops)
 #   pml-dev put LOCAL [REMOTE]   copy a local file or directory to the server (default: ~/)
 #   pml-dev get REMOTE [LOCAL]   copy a server file or directory to the Mac (default: .)
@@ -27,7 +28,7 @@ if [[ $host == -* ]]; then
 fi
 
 usage() {
-  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # A session name must reach Zellij as a name: a leading '-' would be read as an
@@ -133,6 +134,11 @@ herdr)
   shift
   (($# == 0)) || refuse
   exec "$(dirname -- "${BASH_SOURCE[0]}")/../libexec/pml-dev-herdr" "$host"
+  ;;
+rodeo)
+  shift
+  (($# == 0)) || refuse
+  exec ssh -t "$host" 'exec ~/.nix-profile/bin/rodeo'
   ;;
 forward)
   shift

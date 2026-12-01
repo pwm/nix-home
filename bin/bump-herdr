@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Update one Herdr release pin without moving the other or activating it."""
+"""Update one Herdr TUI, Herdr Core or Rodeo release pin."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,8 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "pkgs"
 NIXPKGS = "import (import ./nix/sources.nix).claude-code-nixpkgs-pin {}"
 RELEASES = "https://releases.herdr.dev/core"
-GITHUB = "https://api.github.com/repos/herdrdev/herdr/releases"
+GITHUB = "https://api.github.com/repos"
 TARGETS = ("linux-aarch64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
+RODEO_TARGETS = ("aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl")
 FAKE = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 
 
@@ -55,11 +57,33 @@ def core_pin(requested):
     return {"version": release, "sha256": hashes}
 
 
-def tui_pin(requested, base, current):
-    release = fetch(f"{GITHUB}/tags/v{requested}" if requested else f"{GITHUB}/latest")
+def github_release(repo, requested):
+    endpoint = f"tags/v{requested}" if requested else "latest"
+    release = fetch(f"{GITHUB}/{repo}/releases/{endpoint}")
     tag = version(release["tag_name"].removeprefix("v"))
     if release["draft"] or release["prerelease"] or (requested and tag != requested):
         raise ValueError(f"unexpected release {release['tag_name']}")
+    return tag, release
+
+
+def rodeo_pin(requested):
+    tag, release = github_release("lukeed/rodeo", requested)
+    assets = {asset["name"]: asset for asset in release["assets"]}
+    hashes = {}
+    for target in RODEO_TARGETS:
+        name = f"rodeo-{target}.tar.gz"
+        digest = assets[name].get("digest") or ""
+        if not re.fullmatch("sha256:[0-9a-f]{64}", digest):
+            raise ValueError(f"missing SHA-256 for {name}")
+        hashes[target] = digest.removeprefix("sha256:")
+    license_url = f"https://raw.githubusercontent.com/lukeed/rodeo/v{tag}/license"
+    with urllib.request.urlopen(license_url, timeout=30) as reply:
+        license_hash = hashlib.sha256(reply.read()).hexdigest()
+    return {"version": tag, "sha256": hashes, "licenseSha256": license_hash}
+
+
+def tui_pin(requested, base, current):
+    tag, _ = github_release("herdrdev/herdr", requested)
     check_base("herdr", tag, base["version"])
     if tag == base["version"]:
         return base
@@ -87,25 +111,31 @@ def tui_pin(requested, base, current):
     return pin
 
 
+def nixpkgs_pin(product):
+    fields = ("source = p.src.outputHash; cargo = p.cargoHash; zig = p.zigDeps.outputHash;"
+              if product == "herdr" else "")
+    expr = f"let p = ({NIXPKGS}).{product}; in {{ inherit (p) version; {fields} }}"
+    return json.loads(subprocess.check_output(
+        ["nix-instantiate", "--eval", "--strict", "--json", "--expr", expr], cwd=ROOT))
+
+
 def main():
+    products = {"tui": "herdr", "core": "herdr-core", "rodeo": "rodeo"}
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("product", choices=("tui", "core"))
+    parser.add_argument("product", choices=products)
     parser.add_argument("version", nargs="?", help="stable release, defaults to the latest")
     args = parser.parse_args()
     requested = version(args.version.removeprefix("v")) if args.version else None
-    product = "herdr" if args.product == "tui" else "herdr-core"
+    product = products[args.product]
     file = PACKAGES / (product + ".json")
     current = json.loads(file.read_text()) if file.exists() else {}
-    fields = ("source = p.src.outputHash; cargo = p.cargoHash; zig = p.zigDeps.outputHash;"
-              if args.product == "tui" else "")
-    expr = f"let p = ({NIXPKGS}).{product}; in {{ inherit (p) version; {fields} }}"
-    base = json.loads(subprocess.check_output(
-        ["nix-instantiate", "--eval", "--strict", "--json", "--expr", expr], cwd=ROOT))
-    if args.product == "tui":
-        pin = tui_pin(requested, base, current)
+    if args.product == "rodeo":
+        pin = rodeo_pin(requested)
+    elif args.product == "tui":
+        pin = tui_pin(requested, nixpkgs_pin(product), current)
     else:
         pin = core_pin(requested)
-        check_base(product, pin["version"], base["version"])
+        check_base(product, pin["version"], nixpkgs_pin(product)["version"])
     if current == pin:
         print(f"{product} is already pinned to {pin['version']}.")
         return

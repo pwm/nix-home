@@ -1,0 +1,9 @@
+{
+  "version": "0.2.1",
+  "sha256": {
+    "aarch64-apple-darwin": "e0ca47cc3c3af5232eeca6ec7869bea44e354601f3f05e5dfc1f5fac0cf65e8c",
+    "aarch64-unknown-linux-musl": "4a5f65b5c9729a0aca9e5f81d4b569df6e2831b6417b61365576b2511f00e983",
+    "x86_64-unknown-linux-musl": "d2beeee95096e0df1ff70e416e3218f9787ca250bc866ba71c01ffc81c5835ca"
+  },
+  "licenseSha256": "a57ac6775d912e9d32b74fd7569e21de2aa6b374f49fcd1fc90c6fe570f13941"
+}

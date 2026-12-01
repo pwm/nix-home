@@ -3,8 +3,8 @@
 # Needs the `pml-dev` host alias in ~/.ssh/config (user pwm, the server address).
 #
 #   pml-dev zellij [SESSION]     attach to the remote Zellij session (default `pml`), creating it if needed
-#   pml-dev herdr                open the Herdr Core terminal picker on the server over SSH
-#                                and choose a terminal to attach to
+#   pml-dev herdr                open the laptop Herdr workspace view, with panes attached to
+#                                existing Core terminals on the server over SSH
 #   pml-dev forward PORT         show remote 127.0.0.1:PORT at local 127.0.0.1:PORT (Ctrl-C stops)
 #   pml-dev put LOCAL [REMOTE]   copy a local file or directory to the server (default: ~/)
 #   pml-dev get REMOTE [LOCAL]   copy a server file or directory to the Mac (default: .)
@@ -132,7 +132,7 @@ zellij)
 herdr)
   shift
   (($# == 0)) || refuse
-  exec ssh -t "$host" 'exec ~/.local/bin/herdr-core'
+  exec "$(dirname -- "${BASH_SOURCE[0]}")/../libexec/pml-dev-herdr" "$host"
   ;;
 forward)
   shift

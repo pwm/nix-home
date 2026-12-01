@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Offline controls for bin/pml-dev: ssh, scp and herdr are stubs that record
-# their arguments and input, so nothing connects; pbcopy is a stub, so the
-# clipboard stays untouched; fzf is a stub that picks without a terminal.
+# Offline controls for bin/pml-dev. The file and Zellij helpers use stubs.
+# The workspace test starts the installed Herdr TUI with an isolated profile.
 # Run: tests/pml-dev-check.sh
 set -euo pipefail
 
@@ -22,13 +21,6 @@ cat >"$stubs/stdin"
 EOF
   chmod +x "$stubs/$tool"
 done
-# Record any accidental invocation of the standalone Herdr TUI.
-cat >"$stubs/herdr" <<EOF
-#!/usr/bin/env bash
-printf '%s\n' herdr "\$@" >"$stubs/argv"
-printf '%s\n' herdr "\$@" >>"$stubs/calls"
-EOF
-chmod +x "$stubs/herdr"
 cat >"$stubs/pbcopy" <<EOF
 #!/usr/bin/env bash
 cat >"$stubs/clipboard"
@@ -228,24 +220,11 @@ DEVSERVER_SESSION=-f run zellij
 ok "a DEVSERVER_SESSION that is no session name refuses without connecting" \
   "$([[ $status == 1 && -z $argv ]] && echo true)"
 
-herdr_core_call() {
-  printf '%s\n' ssh -t "${1:-pml-dev}" 'exec ~/.local/bin/herdr-core'
-}
-
-run herdr
-ok "herdr opens the remote Core terminal picker with one interactive SSH connection" \
-  "$([[ $status == 0 && $calls == "$(herdr_core_call)" && -z $stdin ]] && echo true)"
 run herdr pml
 ok "herdr refuses a session name without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
-touch "$stubs/fail"
-run herdr
-ok "herdr returns the SSH exit status when the server cannot be reached" \
-  "$([[ $status == 255 && $calls == "$(herdr_core_call)" ]] && echo true)"
-rm "$stubs/fail"
-DEVSERVER_HOST=devbox run herdr
-ok "DEVSERVER_HOST also names the server for herdr" \
-  "$([[ $status == 0 && $calls == "$(herdr_core_call devbox)" ]] && echo true)"
+
+"$root/tests/pml-dev-herdr-check.py"
 
 echo "$passed passed, $failed failed"
 ((failed == 0))

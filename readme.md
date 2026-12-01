@@ -79,10 +79,14 @@ session. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
 integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
 after a server restart; `~/.codex-me` stays without them.
 
-From the Mac, `pml-dev herdr` opens the dev server's Herdr Core terminal
-picker over SSH. Select a terminal to attach and press `Ctrl+\` to detach.
-The native Herdr mobile app connects to the same Core server over SSH and
-can open the same terminal by name. Home Manager links `~/.local/bin/herdr-core`
+From the Mac, `pml-dev herdr` opens a local Herdr TUI with the dev server's
+saved Core workspaces, tabs and pane splits. Each pane attaches over SSH to
+its existing Core terminal. Detach from the laptop view with the usual Herdr
+detach key and run the command again to return to it. While the laptop's
+display session is running it keeps your focus and layout edits. A fresh
+display session imports the layout saved in Core.
+The native mobile app reaches the same Core terminals by name. The dev server
+runs Herdr Core. Home Manager links `~/.local/bin/herdr-core`
 for SSH commands whose PATH omits Nix. To start a new agent in Core, run
 `hc run --bg --name my-agent -- codex` in its project directory on the server.
 Each program has its own upstream release pin. Run `bump-herdr tui` or

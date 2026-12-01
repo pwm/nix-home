@@ -56,7 +56,7 @@ Keep the working checkout at `~/nix-home`: the shared shell adds that directory'
 
 The headless profile includes Claude Code, Codex, OMP, Fish, Zellij, Neovim,
 direnv, the CLI tools and VS Code's remote extensions. It leaves out Alacritty,
-the VS Code desktop application, Zed, Warp, desktop fonts,
+the VS Code desktop application, Zed, desktop fonts,
 Inkscape and SQLite Browser. The oMLX shim and Mac clipboard helper remain
 Mac-only. Agent login, mutable settings, MCP registration, conversations and
 memories are separate from this package installation and stay outside the Nix

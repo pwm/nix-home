@@ -114,5 +114,4 @@ with pkgs; [
   inkscape
   sqlitebrowser
   vscode
-  warp-terminal
 ]

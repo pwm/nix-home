@@ -74,8 +74,7 @@ desktop sessions keep automatic startup. To try another multiplexer such as
 herdr, `set -U zellij_autostart off` stops new terminals from starting Zellij,
 and `set -U zellij_autostart on` starts it again. Neither needs `hm switch`.
 The herdr config, `hm/programs/herdr/config.toml`, gives herdr Zellij's Alt
-keys. From the Mac, `pml-dev zellij` attaches to the dev server's Zellij
-session. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
+keys. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
 integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
 after a server restart; `~/.codex-me` stays without them.
 
@@ -91,12 +90,6 @@ use the right Option key. Other clients see the new split sizes.
 `Ctrl+N` opens directional resize mode. The workspace-reorder shortcuts use the
 original TUI's server. [Rodeo](https://github.com/lukeed/rodeo)
 
-From the Mac, `pml-dev herdr` opens a local Herdr TUI with the dev server's
-saved Core workspaces, tabs and pane splits. Each pane attaches over SSH to
-its existing Core terminal. Detach from the laptop view with the usual Herdr
-detach key and run the command again to return to it. While the laptop's
-display session is running it keeps your focus and layout edits. A fresh
-display session imports the layout saved in Core.
 The native mobile app reaches the same Core terminals by name. The dev server
 runs Herdr Core. Home Manager links `~/.local/bin/herdr-core`
 for SSH commands whose PATH omits Nix. To start a new agent in Core, run

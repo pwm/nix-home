@@ -6,8 +6,8 @@ stacked_resize false
 // typed after scrolling up do not reach the shell. Keep the old behaviour.
 scroll_mode_sync false
 
-// A Zellij session attached inside a pane (`pml-dev zellij`'s remote session) takes the
-// keys whenever its pane has focus, with no prompt; Ctrl o + ] returns them here.
+// A nested Zellij session takes the keys when its pane has focus.
+// Ctrl o + ] returns focus to the outer session.
 nested_session_handling "descend"
 
 ui {

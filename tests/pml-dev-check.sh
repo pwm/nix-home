@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Offline controls for bin/pml-dev. The file and Zellij helpers use stubs.
-# The workspace test starts the installed Herdr TUI with an isolated profile.
+# Offline checks for bin/pml-dev with stand-ins for SSH and the Mac tools.
 # Run: tests/pml-dev-check.sh
 set -euo pipefail
 
@@ -53,7 +52,7 @@ ok() {
 run() {
   rm -f "$stubs/argv" "$stubs/calls" "$stubs/stdin" "$stubs/clipboard" "$stubs/choices"
   set +e
-  PATH="$stubs:$PATH" "$helper" "$@" </dev/null >/dev/null 2>&1
+  PATH="$stubs:$PATH" "$helper" "$@" </dev/null >"$stubs/output" 2>&1
   status=$?
   set -e
   argv=$([[ -f $stubs/argv ]] && cat "$stubs/argv" || true)
@@ -63,32 +62,19 @@ run() {
   clipboard=$([[ -f $stubs/clipboard ]] && cat "$stubs/clipboard" || true)
 }
 
-attach_argv() {
-  printf '%s\n' ssh -t pml-dev "exec ~/.nix-profile/bin/fish -l -c 'exec zellij attach -c $1'"
-}
-
+run --help
+usage=$(<"$stubs/output")
+ok "--help lists Rodeo and omits the retired workspace commands" \
+  "$([[ $status == 0 && -z $calls && $usage == *'pml-dev rodeo '* &&
+    $usage != *'pml-dev zellij'* && $usage != *'pml-dev herdr'* ]] && echo true)"
 run
 ok "no command prints the usage and connects to nothing" \
-  "$([[ $status == 1 && -z $calls ]] && echo true)"
-run attach
-ok "the old attach command is gone and connects to nothing" \
-  "$([[ $status == 1 && -z $calls ]] && echo true)"
-run zellij
-ok "zellij without a name attaches to the default session pml" \
-  "$([[ $status == 0 && $argv == "$(attach_argv pml)" ]] && echo true)"
-run zellij work-2_b
-ok "zellij with a normal name passes it as the session" \
-  "$([[ $status == 0 && $argv == "$(attach_argv work-2_b)" ]] && echo true)"
-
-# shellcheck disable=SC2016 # the '$' is a literal character under test
-for name in -f --help -c help options "a;b" 'a b' 'a$b' "a'b" _x; do
-  run zellij "$name"
-  ok "zellij refuses the session name '$name' without connecting" \
-    "$([[ $status == 1 && -z $argv ]] && echo true)"
+  "$([[ $status == 1 && -z $calls && $(<"$stubs/output") == "$usage" ]] && echo true)"
+for retired in attach zellij herdr; do
+  DEVSERVER_HOST="$(uname -n)" run "$retired"
+  ok "$retired is an unknown command and opens no connection" \
+    "$([[ $status == 1 && -z $calls && $(<"$stubs/output") == "$usage" ]] && echo true)"
 done
-run zellij a b
-ok "zellij refuses a second argument without connecting" \
-  "$([[ $status == 1 && -z $argv ]] && echo true)"
 
 run forward 7444
 ok "forward passes the same loopback port on both ends" \
@@ -192,16 +178,10 @@ HOME=$mac run shot --pick "$odd"
 ok "shot --pick refuses a file argument without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
 
-run --help
-ok "--help prints the usage and connects to nothing" \
-  "$([[ $status == 0 && -z $argv ]] && echo true)"
 run nonsense
 ok "an unknown command refuses without connecting" \
   "$([[ $status == 1 && -z $argv ]] && echo true)"
 
-DEVSERVER_HOST=devbox DEVSERVER_SESSION=main run zellij
-ok "DEVSERVER_HOST and DEVSERVER_SESSION choose another server and default session" \
-  "$([[ $status == 0 && $argv == "$(printf '%s\n' ssh -t devbox "exec ~/.nix-profile/bin/fish -l -c 'exec zellij attach -c main'")" ]] && echo true)"
 DEVSERVER_HOST=devbox run get x
 ok "DEVSERVER_HOST also names the server for copies" \
   "$([[ $status == 0 && $argv == "$(printf '%s\n' scp -r -- devbox:x .)" ]] && echo true)"
@@ -210,22 +190,15 @@ DEVSERVER_HOST=devbox run shot "$odd"
 ok "DEVSERVER_HOST also names the server for shot" \
   "$([[ $status == 0 && $argv == "$(shot_argv a-b-x-c.png devbox)" ]] && echo true)"
 rm "$stubs/reply"
-DEVSERVER_HOST='' run zellij
-ok "an empty DEVSERVER_HOST keeps pml-dev" \
-  "$([[ $status == 0 && $argv == "$(attach_argv pml)" ]] && echo true)"
 DEVSERVER_HOST=-oProxyCommand=x run forward 7444
 ok "a DEVSERVER_HOST that ssh would read as an option refuses without connecting" \
   "$([[ $status == 1 && -z $argv ]] && echo true)"
-DEVSERVER_SESSION=-f run zellij
-ok "a DEVSERVER_SESSION that is no session name refuses without connecting" \
-  "$([[ $status == 1 && -z $argv ]] && echo true)"
-
-run herdr pml
-ok "herdr refuses a session name without connecting" \
-  "$([[ $status == 1 && -z $calls ]] && echo true)"
 
 run rodeo
 ok "rodeo opens the server's Home Manager binary in an SSH terminal" \
+  "$([[ $status == 0 && $argv == "$(printf '%s\n' ssh -t pml-dev 'exec ~/.nix-profile/bin/rodeo')" ]] && echo true)"
+DEVSERVER_HOST='' run rodeo
+ok "an empty DEVSERVER_HOST opens Rodeo on pml-dev" \
   "$([[ $status == 0 && $argv == "$(printf '%s\n' ssh -t pml-dev 'exec ~/.nix-profile/bin/rodeo')" ]] && echo true)"
 DEVSERVER_HOST=devbox run rodeo
 ok "rodeo honors the selected SSH host" \
@@ -234,7 +207,10 @@ run rodeo pml
 ok "rodeo refuses a workspace argument without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
 
-"$root/tests/pml-dev-herdr-check.py"
+# Previously saved laptop layouts store this private executable as the pane command.
+PATH="$stubs:$PATH" "$root/libexec/pml-dev-herdr" pane devbox t7 </dev/null >/dev/null
+ok "a previously saved pane can reconnect to its Core terminal" \
+  "$([[ $(<"$stubs/argv") == "$(printf '%s\n' ssh -t -o ControlPath=none devbox 'exec ~/.local/bin/herdr-core attach t7')" ]] && echo true)"
 
 echo "$passed passed, $failed failed"
 ((failed == 0))

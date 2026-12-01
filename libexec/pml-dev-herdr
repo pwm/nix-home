@@ -1,91 +1,16 @@
 #!/usr/bin/env python3
-"""Display a remote Core's saved workspace layout in a laptop-local Herdr session."""
+"""Reconnect a pane from a saved laptop Herdr layout.
 
-import fcntl
-import hashlib
-import json
-import math
-import os
+Those layouts store this executable's absolute path and its pane arguments.
+"""
+
 import re
-import socket
 import subprocess
 import sys
-import tempfile
 import time
-from contextlib import suppress
-from pathlib import Path
 
-HERE = str(Path(__file__).resolve())
 CORE = "exec ~/.local/bin/herdr-core"
 ADDRESS = re.compile(r"t[0-9a-z]+")
-
-
-def rpc(reader, writer, method, params, *, core=False):
-    request = {"id": 1 if core else "pml-dev", "method": method, "params": params}
-    if core:
-        request["jsonrpc"] = "2.0"
-    writer.write(json.dumps(request).encode() + b"\n")
-    writer.flush()
-    line = reader.readline()
-    if not line:
-        raise RuntimeError(f"No reply to {method}")
-    reply = json.loads(line)
-    if "error" in reply:
-        raise RuntimeError(f"{method}: {reply['error'].get('message', reply['error'])}")
-    if reply.get("id") != request["id"]:
-        raise RuntimeError(f"Unexpected reply to {method}")
-    return reply["result"]
-
-
-def remote_spaces(host):
-    with subprocess.Popen(
-        ["ssh", "-T", host, CORE + " connect"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
-    ) as ssh:
-        try:
-            doc = rpc(ssh.stdout, ssh.stdin, "doc.get", {"name": "herdr-app"}, core=True)
-            listed = rpc(ssh.stdout, ssh.stdin, "terminal.list", {"all": True}, core=True)
-        finally:
-            with suppress(BrokenPipeError):
-                ssh.stdin.close()
-            if ssh.wait():
-                raise SystemExit(ssh.returncode)
-    spaces = (doc.get("value") or {}).get("spaces", [])
-    if not spaces:
-        raise ValueError(f"{host} has no saved Herdr Core workspaces.")
-    labels = {t["address"]: t.get("name") or t["address"] for t in listed["terminals"]}
-    return [
-        (w["name"], [(t["name"], portable(t["root"], host, labels)) for t in w["tabs"]])
-        for w in spaces
-    ]
-
-
-def portable(node, host, labels):
-    kind = node["type"]
-    if kind == "block":
-        address = node["content"].get("terminal", "")
-        if not ADDRESS.fullmatch(address) or address not in labels:
-            raise ValueError(f"Core layout contains an unavailable terminal: {address!r}")
-        return {"type": "pane", "label": labels[address], "command": [HERE, "pane", host, address]}
-    if kind not in ("row", "column", "col"):
-        raise ValueError(f"Unsupported Core layout type: {kind!r}")
-    children = node["children"]
-    if not children:
-        raise ValueError("Core layout contains an empty split")
-    weights = [child.get("size", {}).get("weight", 1) for child in children]
-    if not all(math.isfinite(w) and w > 0 for w in weights):
-        raise ValueError("Invalid Core split weight")
-    root = portable(children[-1], host, labels)
-    total = weights[-1]
-    for child, weight in reversed(list(zip(children[:-1], weights[:-1]))):
-        total += weight
-        root = {
-            "type": "split",
-            "direction": "right" if kind == "row" else "down",
-            "ratio": weight / total,
-            "first": portable(child, host, labels),
-            "second": root,
-        }
-    return root
 
 
 def attach_pane(host, address):
@@ -104,136 +29,10 @@ def attach_pane(host, address):
             return
 
 
-def local_call(path, method, **params):
-    with socket.socket(socket.AF_UNIX) as client:
-        client.settimeout(15)
-        client.connect(str(path))
-        with client.makefile("rwb") as stream:
-            return rpc(stream, stream, method, params)
-
-
-def status(name):
-    reply = subprocess.run(
-        ["herdr", "--session", name, "status", "server", "--json"], capture_output=True, check=False
-    )
-    state = json.loads(reply.stdout)
-    if state["session"] != name or not isinstance(state["running"], bool):
-        raise RuntimeError("Could not identify the laptop Herdr session")
-    return state
-
-
-def start_view(name, path):
-    with (path.parent / "view-start.log").open("ab") as log:
-        proc = subprocess.Popen(
-            ["herdr", "--session", name, "server"],
-            cwd=Path.home(),
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=log,
-            start_new_session=True,
-        )
-    until = time.monotonic() + 10
-    while time.monotonic() < until:
-        if status(name)["running"]:
-            return
-        if proc.poll() is not None:
-            break
-        time.sleep(0.1)
-    raise RuntimeError(f"Could not start the laptop workspace view; see {log.name}")
-
-
-def fill_view(path, spaces):
-    # This session was freshly created for the view. Keep the server's initial
-    # workspace, if any, until every remote tab has been successfully imported.
-    initial = local_call(path, "workspace.list")["workspaces"]
-    first = None
-    for name, tabs in spaces:
-        if not tabs:
-            raise ValueError(f"Core workspace {name!r} has no tabs")
-        created = local_call(
-            path, "workspace.create", cwd=str(Path.home()), label=name, focus=False
-        )
-        wid = created["workspace"]["workspace_id"]
-        initial_tab = created["tab"]["tab_id"]
-        for label, root in tabs:
-            target = {"tab_id": initial_tab} if initial_tab else {"workspace_id": wid}
-            result = local_call(
-                path, "layout.apply", tab_label=label, root=root, focus=False, **target
-            )
-            if first is None:
-                first = (wid, result["layout"]["tab_id"])
-            initial_tab = None
-    for workspace in initial:
-        local_call(path, "workspace.close", workspace_id=workspace["workspace_id"])
-    local_call(path, "workspace.focus", workspace_id=first[0])
-    local_call(path, "tab.focus", tab_id=first[1])
-
-
-def show(host):
-    # Named sessions resolve their sockets locally. Discard outer TUI routing
-    # when launched from a pane, keeping the laptop's normal Herdr config.
-    for key in (
-        "HERDR_SOCKET_PATH",
-        "HERDR_SESSION",
-        "HERDR_ENV",
-        "HERDR_PANE_ID",
-        "HERDR_TAB_ID",
-        "HERDR_WORKSPACE_ID",
-    ):
-        os.environ.pop(key, None)
-    if socket.gethostname().split(".")[0] == host.rsplit("@", 1)[-1].split(".")[0]:
-        raise ValueError(
-            "Run pml-dev herdr on the laptop. For this machine's Core terminals, use hc."
-        )
-    os.umask(0o077)
-    cache = (
-        Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
-        / "nix-home/herdr-views"
-    )
-    cache.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(host.encode()).hexdigest()[:16]
-    pointer = cache / key
-    with (cache / (key + ".lock")).open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        name = pointer.read_text().strip() if pointer.is_file() else ""
-        if name and not re.fullmatch(r"pml-core-[a-z0-9_-]+", name):
-            raise ValueError("Invalid cached laptop session name")
-        if not name or not status(name)["running"]:
-            # Always read Core before creating a new view. A stopped laptop
-            # session remains available in Herdr's own session history.
-            spaces = remote_spaces(host)
-            name = "pml-core-" + os.urandom(6).hex()
-            state = status(name)
-            path = Path(state["socket"])
-            path.parent.mkdir(mode=0o700, parents=True, exist_ok=False)
-            try:
-                start_view(name, path)
-                fill_view(path, spaces)
-                with tempfile.NamedTemporaryFile(mode="w", dir=cache, delete=False) as tmp:
-                    tmp.write(name + "\n")
-                os.replace(tmp.name, pointer)
-            except BaseException:
-                if status(name)["running"]:
-                    subprocess.run(
-                        ["herdr", "session", "stop", name], stdout=subprocess.DEVNULL, check=False
-                    )
-                subprocess.run(
-                    ["herdr", "session", "delete", name], stdout=subprocess.DEVNULL, check=False
-                )
-                raise
-    # Keep the display client's saved machine catalog separate. It should
-    # show this local view even if the user's main TUI has other SSH servers.
-    os.environ["XDG_STATE_HOME"] = str(cache / ("client-" + key))
-    os.execlp("herdr", "herdr", "session", "attach", name)
-
-
 if __name__ == "__main__":
+    if len(sys.argv) != 4 or sys.argv[1] != "pane" or sys.argv[2].startswith("-"):
+        sys.exit("Expected pane HOST ADDRESS")
     try:
-        if len(sys.argv) == 4 and sys.argv[1] == "pane" and not sys.argv[2].startswith("-"):
-            attach_pane(sys.argv[2], sys.argv[3])
-        elif len(sys.argv) == 2 and not sys.argv[1].startswith("-"):
-            show(sys.argv[1])
-        else:
-            raise ValueError("Expected an SSH host")
-    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
-        sys.exit(f"pml-dev herdr: {error}")
+        attach_pane(sys.argv[2], sys.argv[3])
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))

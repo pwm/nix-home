@@ -23,12 +23,6 @@
       source = ../programs/zellij;
       recursive = true;
     };
-
-    # recursive links only config.toml, herdr writes its logs and socket here
-    herdr = {
-      source = ../programs/herdr;
-      recursive = true;
-    };
   } // pkgs.lib.optionalAttrs (config.desktop && pkgs.stdenv.hostPlatform.isDarwin) {
 
     # The Herdr Mac app (a manual install, it updates itself) writes the other

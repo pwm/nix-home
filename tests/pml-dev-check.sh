@@ -207,10 +207,5 @@ run rodeo pml
 ok "rodeo refuses a workspace argument without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
 
-# Previously saved laptop layouts store this private executable as the pane command.
-PATH="$stubs:$PATH" "$root/libexec/pml-dev-herdr" pane devbox t7 </dev/null >/dev/null
-ok "a previously saved pane can reconnect to its Core terminal" \
-  "$([[ $(<"$stubs/argv") == "$(printf '%s\n' ssh -t -o ControlPath=none devbox 'exec ~/.local/bin/herdr-core attach t7')" ]] && echo true)"
-
 echo "$passed passed, $failed failed"
 ((failed == 0))

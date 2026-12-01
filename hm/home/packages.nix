@@ -34,12 +34,7 @@ with pkgs; [
   gnupg
   graph-easy
   graphviz
-  herdr
   herdr-core
-  # Zellij's Alt+= / Alt+- for herdr, see hm/programs/herdr/config.toml
-  (import ../../pkgs/herdr-resize.nix { inherit pkgs; })
-  # Alt+Shift+Up / Alt+Shift+Down move the active herdr workspace
-  (import ../../pkgs/herdr-move-workspace.nix { inherit pkgs; })
   htop
   # neofetch was removed from nixpkgs, hyfetch's neowofetch is its maintained fork
   hyfetch
@@ -93,7 +88,7 @@ with pkgs; [
   zellij
   zenith
 ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
-  # Herdr's silent desktop banners, with click-to-activate for Alacritty.
+  # Rodeo's silent desktop banners (it falls back to osascript without it).
   terminal-notifier
   # Linux keeps the distribution's ssh: it matches /etc/ssh/ssh_config (nixpkgs'
   # openssh warns on every connection about Ubuntu's GSSAPIAuthentication) and

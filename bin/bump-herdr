@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update one Herdr TUI, Herdr Core or Rodeo release pin."""
+"""Update the Herdr Core or Rodeo release pin."""
 
 import argparse
 import hashlib
@@ -19,7 +19,6 @@ RELEASES = "https://releases.herdr.dev/core"
 GITHUB = "https://api.github.com/repos"
 TARGETS = ("linux-aarch64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
 RODEO_TARGETS = ("aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl")
-FAKE = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 
 
 def fetch(url):
@@ -82,45 +81,14 @@ def rodeo_pin(requested):
     return {"version": tag, "sha256": hashes, "licenseSha256": license_hash}
 
 
-def tui_pin(requested, base, current):
-    tag, _ = github_release("herdrdev/herdr", requested)
-    check_base("herdr", tag, base["version"])
-    if tag == base["version"]:
-        return base
-    if current.get("version") == tag:
-        return current
-    pin = dict(version=tag, source=FAKE, cargo=FAKE, zig=FAKE)
-    expr = f"""{{
-      pinFile, artifact
-    }}: let pkgs = {NIXPKGS};
-            p = import ./pkgs/herdr.nix {{ inherit pkgs; pin = builtins.fromJSON (builtins.readFile pinFile); }};
-        in builtins.getAttr artifact p"""
-    with tempfile.TemporaryDirectory() as tmp:
-        file = Path(tmp) / "pin.json"
-        for field, attr in (("source", "src"), ("cargo", "cargoDeps"), ("zig", "zigDeps")):
-            file.write_text(json.dumps(pin))
-            print(f"Fetching the TUI {tag} {field} hash ...", flush=True)
-            run = subprocess.run(
-                ["nix-build", "--no-out-link", "--expr", expr, "--argstr", "pinFile", str(file),
-                 "--argstr", "artifact", attr], cwd=ROOT, capture_output=True, text=True,
-            )
-            match = re.search(r"^\s*got:\s*(sha256-[A-Za-z0-9+/]{43}=)\s*$", run.stderr, re.M)
-            if not run.returncode or not match:
-                raise ValueError(f"could not measure {field}:\n{run.stderr[-4000:]}")
-            pin[field] = match[1]
-    return pin
-
-
 def nixpkgs_pin(product):
-    fields = ("source = p.src.outputHash; cargo = p.cargoHash; zig = p.zigDeps.outputHash;"
-              if product == "herdr" else "")
-    expr = f"let p = ({NIXPKGS}).{product}; in {{ inherit (p) version; {fields} }}"
+    expr = f"let p = ({NIXPKGS}).{product}; in {{ inherit (p) version; }}"
     return json.loads(subprocess.check_output(
         ["nix-instantiate", "--eval", "--strict", "--json", "--expr", expr], cwd=ROOT))
 
 
 def main():
-    products = {"tui": "herdr", "core": "herdr-core", "rodeo": "rodeo"}
+    products = {"core": "herdr-core", "rodeo": "rodeo"}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("product", choices=products)
     parser.add_argument("version", nargs="?", help="stable release, defaults to the latest")
@@ -131,8 +99,6 @@ def main():
     current = json.loads(file.read_text()) if file.exists() else {}
     if args.product == "rodeo":
         pin = rodeo_pin(requested)
-    elif args.product == "tui":
-        pin = tui_pin(requested, nixpkgs_pin(product), current)
     else:
         pin = core_pin(requested)
         check_base(product, pin["version"], nixpkgs_pin(product)["version"])

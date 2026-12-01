@@ -70,49 +70,53 @@ including those and the move of agent history, follow
 steps in its own repository; PML's are in its `scripts/devserver/`.
 For remote Zellij, attach to an explicit session, for example
 `zellij attach -c pml`. Headless Fish sessions do not start Zellij automatically;
-desktop sessions keep automatic startup. To try another multiplexer such as
-herdr, `set -U zellij_autostart off` stops new terminals from starting Zellij,
+desktop sessions keep automatic startup. To use another multiplexer such as
+Rodeo, `set -U zellij_autostart off` stops new terminals from starting Zellij,
 and `set -U zellij_autostart on` starts it again. Neither needs `hm switch`.
-The herdr config, `hm/programs/herdr/config.toml`, gives herdr Zellij's Alt
-keys. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
-integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
-after a server restart; `~/.codex-me` stays without them.
 
-For a live window into the dev server's Core workspaces, run `pml-dev rodeo`
+Rodeo is the terminal client for Herdr Core, on the Mac and on the dev server.
+Run `rodeo` for the Mac's own Core workspaces. Its sidebar also lists the
+machines that the Mac's Core knows, such as pml-dev. For a live window into
+the dev server's Core workspaces, run `pml-dev rodeo`
 on the Mac. It runs Rodeo on the server over SSH. The equivalent command is
 `ssh -t pml-dev '~/.nix-profile/bin/rodeo'`. New workspaces, tabs and splits
 are saved on the server and appear in Herdr's native app when connected to
 that machine. Detach with `Ctrl+b` then `d`. The agents keep running.
-Home Manager shares Herdr's built-in key bindings and sidebar settings with
-Rodeo. Reload key bindings in an open Rodeo window with `Ctrl+b` then `Shift+r`.
+Home Manager builds Rodeo's config from `hm/programs/rodeo/config.toml`, with
+Zellij's Alt keys and the agent sidebar settings. New panes start the Nix Fish,
+because the account's login shell is zsh on the Mac and bash on the server.
+Rodeo sends that Fish path to every machine it shows, so open the server's
+panes with `pml-dev rodeo`, not from the Mac's Rodeo.
+Reload key bindings in an open Rodeo window with `Ctrl+b` then `Shift+r`.
 `Alt++` or `Alt+=` grows the focused pane and `Alt+-` shrinks it. On the Mac,
 use the right Option key. Other clients see the new split sizes.
-`Ctrl+N` opens directional resize mode. The workspace-reorder shortcuts use the
-original TUI's server. [Rodeo](https://github.com/lukeed/rodeo)
+`Ctrl+N` opens directional resize mode. Rodeo has no key to move a workspace;
+drag it in the Herdr Mac app. [Rodeo](https://github.com/lukeed/rodeo)
 
 The native mobile app reaches the same Core terminals by name. The dev server
 runs Herdr Core. Home Manager links `~/.local/bin/herdr-core`
 for SSH commands whose PATH omits Nix. To start a new agent in Core, run
 `hc run --bg --name my-agent -- codex` in its project directory on the server.
-Each program has its own upstream release pin. Run `bump-herdr tui`,
-`bump-herdr core` or `bump-herdr rodeo`, review the changed pin, then run
-`hm switch`. Each command also accepts a release number. Rodeo uses its
-GitHub release binaries. The TUI uses the nixpkgs build recipe
-and pins its source, Cargo and Zig dependencies. Core uses the checksums in
-Herdr's release manifest. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
+Core and Rodeo have their own upstream release pins. Run `bump-herdr core` or
+`bump-herdr rodeo`, review the changed pin, then run `hm switch`. Each command
+also accepts a release number. Rodeo uses its GitHub release binaries. Core
+uses the checksums in Herdr's release manifest. nix-home no longer installs
+the Herdr TUI (retired on 2026-12-01). Its old logs and sessions stay in
+`~/.config/herdr/` until you delete them. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
 
 The Herdr Mac app is a manual install that updates itself. Its config folder is
 `~/.config/herdr-app/`. Home Manager links only its `keys.json`,
-`settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with the
-TUI's Zellij Alt keys and the right Option key as Alt. The app's Settings screen
-and zoom keys cannot save there. `AGENTS.local.md` lists the TUI keys that have
-no app command.
+`settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with
+Rodeo's Zellij Alt keys and the right Option key as Alt. The app's Settings
+screen and zoom keys cannot save there. `AGENTS.local.md` lists the Rodeo keys
+that have no app command.
 
-Herdr owns agent notifications: the priority sidebar puts agents needing input
-first, native desktop banners wait one second, and sounds are off. Mac profiles
-include `terminal-notifier`; clicking its banner can bring Alacritty forward.
-Disable the agents' own notifications manually on each machine, keeping their
-other settings and Herdr hooks:
+Rodeo owns agent notifications: the priority sidebar puts agents needing input
+first, desktop banners wait one second, and sounds are off. Mac profiles
+include `terminal-notifier`, which the Mac's own Rodeo uses for its banners.
+`pml-dev rodeo` runs Rodeo on the server, which tries `notify-send` there;
+banners from it have not been tested. Disable the agents' own notifications
+manually on each machine, keeping their other settings:
 
 - In `~/.claude/settings.json`, set the top-level `"preferredNotifChannel"` to
   `"notifications_disabled"`.
@@ -121,13 +125,12 @@ other settings and Herdr hooks:
 
 Home Manager does not manage these notification preferences; `~/.codex-me`
 stays separate. Restart or resume an already-running Codex to pick up its
-notification setting. Apply the shared Herdr configuration on the Mac as well
-as the server, then use Herdr's reload-config action: the Mac client reads its
-own notification settings.
+notification setting. Rodeo reads the config of the machine it runs on. After
+`hm switch`, reload an open Rodeo with `Ctrl+b` then `Shift+r`.
 
 On the Mac, an outer Alacritty shell disables bell-triggered Dock bouncing at
-startup (terminal mode 1042). Herdr's desktop banners still work. For an already
-open window, run `printf '\033[?1042l'` in its local shell outside Herdr or SSH.
+startup (terminal mode 1042). Rodeo's desktop banners still work. For an already
+open window, run `printf '\033[?1042l'` in its local shell outside Rodeo or SSH.
 A full terminal reset can restore bouncing; run the command again if needed.
 
 macOS gives the Dropbox permission (Privacy & Security > Files & Folders) to
@@ -261,7 +264,7 @@ hm switch
 
 ## Coding agents
 
-Claude Code, Codex and Herdr TUI share a build-recipe pin that tracks
+Claude Code and Codex share a build-recipe pin that tracks
 nixpkgs `master`. Each has its own upstream release version in `pkgs/`.
 Update the build recipes with the following commands.
 

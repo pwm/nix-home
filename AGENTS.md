@@ -51,11 +51,10 @@ Bump OMP to the latest upstream release (rewrites the version and checksums in `
 bump-omp
 ```
 
-Update the Herdr TUI, Herdr Core or Rodeo upstream release independently. Each
-command accepts an optional stable version. Review the pin and run `hm switch`.
+Update the Herdr Core or Rodeo upstream release independently. Each command
+accepts an optional stable version. Review the pin and run `hm switch`.
 
 ```
-bump-herdr tui
 bump-herdr core
 bump-herdr rodeo
 ```
@@ -124,7 +123,7 @@ tests/devserver-check.sh
 - `hm/programs/` - Individual program configurations (alacritty, fish, git, neovim, vscode, etc.)
 - `hm/programs/vscode/extensions.json` and `extensions.nix` - One extension catalogue and platform selection for desktop and Remote SSH; native variants share a version and have per-platform hashes
 - `hm/programs/vscode-remote.nix` - Headless extension links and activation; `vscode/remote-extensions.py` preserves unrelated entries in the writable remote registry
-- `hm/programs/herdr.nix` - Activation that runs `herdr integration install` for Claude Code, Codex and OMP on each switch, into the agents' own (mutable) settings; skips agents not set up yet and never touches `~/.codex-me`
+- `hm/programs/rodeo.nix` and `rodeo/config.toml` - Rodeo's config (keys, sidebar, notifications), built from the TOML file with the Nix Fish added as the shell for new panes; the Herdr TUI is retired, so nix-home installs no `herdr` package, config or agent integrations
 - `hm/programs/alacritty-privacy.nix` - Mac desktop activation that warns, in the switch output and as a banner, when the Alacritty build changes, because macOS ties the Files & Folders (Dropbox) permission to one exact binary; it records the build in `~/.local/state/nix-home/alacritty-build` and stays silent on the first switch
 - `hm/home/packages.nix` - List of packages to install
 - `pkgs/claude-code.nix` - Installs Claude Code from the upstream release manifest `pkgs/claude-code-manifest.zst.json` by overriding the nixpkgs derivation (see readme.md, "Coding agents")
@@ -137,9 +136,8 @@ tests/devserver-check.sh
 - `bin/llm-engine` - Mac switch between the two local engines (llama-server through `~/work/local-llm/llama`, oMLX through `omlx`): `status`, `use llama [MODEL]`, `use omlx`, `stop`; passes oMLX's key to curl on stdin, never on a command line. The Fish alias `omp-omlx` (`hm/programs/fish.nix`, Darwin only) runs OMP with `~/.omp/agent/config-omlx.yml`
 - `bin/litellm-start` - Runs the LiteLLM gateway in the foreground with `hm/programs/litellm/config.yaml` (deployed to `~/.config/litellm/config.yaml`); needs `ZAI_API_KEY` in the environment
 - `bin/litellm-ctl` - Runs `litellm-start` in the detached Screen session `litellm` (start, stop, status); passes only `ZAI_API_KEY` (and `ZAI_API_BASE`, if set) from `~/.config/litellm/env` (`LITELLM_KEY_FILE`), through the environment, never on a command line; logs to `~/.local/state/litellm/litellm.log`. The dev server uses `devserver/user/litellm-session.sh` instead
-- `hm/programs/herdr-app/` - The Herdr Mac app's `keys.json`, `settings.json` and `AGENTS.local.md`, linked into `~/.config/herdr-app/` on the Mac desktop only (the app writes the rest of that folder); `keys.json` is the app's defaults plus the TUI config's prefix-free keys, and `AGENTS.local.md` lists the TUI keys without an app command
-- `pkgs/herdr-resize.nix` - Zellij-style grow and shrink of the focused herdr pane, bound to Alt+= and Alt+- in `hm/programs/herdr/config.toml`
-- `pkgs/herdr-move-workspace.nix` - Moves the active herdr workspace one place up or down in the sidebar through herdr's socket API (`workspace.move`, which has no key action or CLI command), bound to Alt+Shift+Up and Alt+Shift+Down in `hm/programs/herdr/config.toml`
+- `hm/programs/herdr-app/` - The Herdr Mac app's `keys.json`, `settings.json` and `AGENTS.local.md`, linked into `~/.config/herdr-app/` on the Mac desktop only (the app writes the rest of that folder); `keys.json` is the app's defaults plus the Rodeo config's prefix-free keys, and `AGENTS.local.md` lists the Rodeo keys without an app command
+- `libexec/rodeo-resize.py` - Zellij-style grow and shrink of the focused Rodeo pane in the shared Core layout, installed as `rodeo-resize` and bound to Alt+= and Alt+- in `hm/programs/rodeo/config.toml`; `tests/rodeo-resize-check.py` holds its checks
 - `checks.nix` - Home Manager evaluation checks for Mac desktop, Linux headless and home/profile overrides
 - `bin/hm-install` - Initial setup script requiring `-n <git_name> -e <git_email>`, with optional `--headless`; uses the actual home and checkout paths
 - `bin/pml-dev` - Mac helper for the remote PML workstation through the `pml-dev` SSH alias (another server through `DEVSERVER_HOST`). `rodeo` opens the server's live Core workspaces over SSH. The helper also forwards a loopback port, copies files, and uploads a screenshot (the newest, one chosen with `--pick` in fzf, or a given file) to `~/shots` and puts its server path on the clipboard for an agent prompt. `tests/pml-dev-check.sh` holds its offline controls.

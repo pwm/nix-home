@@ -1,8 +1,8 @@
 { pkgs, config }:
 {
   imports = [
-    # herdr's agent integrations, installed into the agents' own settings
-    (import ./programs/herdr.nix { inherit pkgs; })
+    # Rodeo's config, with the Nix Fish as the shell for new panes
+    (import ./programs/rodeo.nix { inherit pkgs; })
     # a reminder on the Mac to give a rebuilt Alacritty its Dropbox access again
     (import ./programs/alacritty-privacy.nix { inherit pkgs; })
   ]

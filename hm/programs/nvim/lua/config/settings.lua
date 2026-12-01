@@ -26,7 +26,7 @@ vim.opt.undodir = os.getenv("HOME") .. "/.nvim/undodir"
 
 -- Keymaps
 -- Visual mode: move the selected lines down/up. Alt+Down/Up need zellij's
--- lock mode and herdr takes them for workspaces, so Ctrl+J/K do the same.
+-- lock mode and Rodeo takes them for workspaces, so Ctrl+J/K do the same.
 vim.keymap.set("v", "<M-Down>", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "<M-Up>", ":m '<-2<CR>gv=gv")
 vim.keymap.set("v", "<C-j>", ":m '>+1<CR>gv=gv")

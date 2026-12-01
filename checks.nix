@@ -57,6 +57,7 @@ let
     assert (pkgs.lib.hasInfix "zellij_autostart" cfg.programs.fish.interactiveShellInit) == desktop;
     assert !(builtins.hasAttr "herdr" cfg.xdg.configFile || builtins.hasAttr "herdr/config.toml" cfg.xdg.configFile);
     assert builtins.hasAttr "rodeo/config.toml" cfg.xdg.configFile;
+    assert builtins.hasAttr "herdr-core/config.toml" cfg.xdg.configFile;
     assert builtins.hasAttr "herdr-app/keys.json" cfg.xdg.configFile
       == (desktop && pkgs.stdenv.hostPlatform.isDarwin);
     assert !(builtins.hasAttr "herdrIntegrations" cfg.home.activation);

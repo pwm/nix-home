@@ -85,8 +85,8 @@ that machine. Detach with `Ctrl+b` then `d`. The agents keep running.
 Home Manager builds Rodeo's config from `hm/programs/rodeo/config.toml`, with
 Zellij's Alt keys and the agent sidebar settings. New panes start the Nix Fish,
 because the account's login shell is zsh on the Mac and bash on the server.
-Rodeo sends that Fish path to every machine it shows, so open the server's
-panes with `pml-dev rodeo`, not from the Mac's Rodeo.
+Each machine's Core config, `~/.config/herdr-core/config.toml`, gives its own
+Fish path, so the Mac's Rodeo can also open panes and workspaces on pml-dev.
 Reload key bindings in an open Rodeo window with `Ctrl+b` then `Shift+r`.
 `Alt++` or `Alt+=` grows the focused pane and `Alt+-` shrinks it. On the Mac,
 use the right Option key. Other clients see the new split sizes.

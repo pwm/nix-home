@@ -1,6 +1,6 @@
 # Rodeo reads ~/.config/rodeo/config.toml. Home Manager builds that file from
-# this one (hm/programs/rodeo.nix adds the shell for new panes), so Rodeo's
-# settings screen cannot save changes. Edit this file instead, then run
+# this one (hm/programs/rodeo.nix), so Rodeo's settings screen cannot save
+# changes. The shell for new panes is set in each machine's Core config. Edit this file instead, then run
 # hm switch and reload in an open Rodeo with ctrl+b then shift+r.
 # Rodeo uses Herdr's key names and actions.
 

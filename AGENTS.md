@@ -123,7 +123,7 @@ tests/devserver-check.sh
 - `hm/programs/` - Individual program configurations (alacritty, fish, git, neovim, vscode, etc.)
 - `hm/programs/vscode/extensions.json` and `extensions.nix` - One extension catalogue and platform selection for desktop and Remote SSH; native variants share a version and have per-platform hashes
 - `hm/programs/vscode-remote.nix` - Headless extension links and activation; `vscode/remote-extensions.py` preserves unrelated entries in the writable remote registry
-- `hm/programs/rodeo.nix` and `rodeo/config.toml` - Rodeo's config (keys, sidebar, notifications), built from the TOML file with the Nix Fish added as the shell for new panes; the Herdr TUI is retired, so nix-home installs no `herdr` package, config or agent integrations
+- `hm/programs/rodeo.nix` and `rodeo/config.toml` - Rodeo's config (keys, sidebar, notifications), built from the TOML file, and each machine's Core config (`~/.config/herdr-core/config.toml`), whose `shell` makes new panes start that machine's Nix Fish (a path in Rodeo's config would go to every machine Rodeo shows); the Herdr TUI is retired, so nix-home installs no `herdr` package, config or agent integrations
 - `hm/programs/alacritty-privacy.nix` - Mac desktop activation that warns, in the switch output and as a banner, when the Alacritty build changes, because macOS ties the Files & Folders (Dropbox) permission to one exact binary; it records the build in `~/.local/state/nix-home/alacritty-build` and stays silent on the first switch
 - `hm/home/packages.nix` - List of packages to install
 - `pkgs/claude-code.nix` - Installs Claude Code from the upstream release manifest `pkgs/claude-code-manifest.zst.json` by overriding the nixpkgs derivation (see readme.md, "Coding agents")

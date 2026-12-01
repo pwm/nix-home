@@ -19,5 +19,5 @@
 
   programs = import ./programs { inherit pkgs config; };
 
-  xdg = import ./xdg;
+  xdg = import ./xdg { inherit pkgs config; };
 }

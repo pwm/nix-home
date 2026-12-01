@@ -101,6 +101,13 @@ GitHub release binaries. The TUI uses the nixpkgs build recipe
 and pins its source, Cargo and Zig dependencies. Core uses the checksums in
 Herdr's release manifest. [Herdr Core](https://herdr.dev/core/) · [Herdr mobile](https://herdr.dev/mobile/)
 
+The Herdr Mac app is a manual install that updates itself. Its config folder is
+`~/.config/herdr-app/`. Home Manager links only its `keys.json`,
+`settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with the
+TUI's Zellij Alt keys and the right Option key as Alt. The app's Settings screen
+and zoom keys cannot save there. `AGENTS.local.md` lists the TUI keys that have
+no app command.
+
 Herdr owns agent notifications: the priority sidebar puts agents needing input
 first, native desktop banners wait one second, and sounds are off. Mac profiles
 include `terminal-notifier`; clicking its banner can bring Alacritty forward.

@@ -31,7 +31,14 @@ pkgs.stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
   doInstallCheck = pkgs.stdenv.buildPlatform.canExecute host;
-  installCheckPhase = ''
+  installCheckPhase = if host.isDarwin then ''
+    # Launching the installed app can give its store directory protected macOS
+    # metadata before Nix finishes registering the output. Test the same bytes
+    # as a standalone executable in the build directory.
+    test -x "$out/bin/hc"
+    install -m755 "$out/bin/hc" "$TMPDIR/herdr-core-check"
+    test "$("$TMPDIR/herdr-core-check" --version)" = "hc $version"
+  '' else ''
     test "$("$out/bin/hc" --version)" = "hc $version"
   '';
   meta = {

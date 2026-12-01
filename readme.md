@@ -75,16 +75,16 @@ herdr, `set -U zellij_autostart off` stops new terminals from starting Zellij,
 and `set -U zellij_autostart on` starts it again. Neither needs `hm switch`.
 The herdr config, `hm/programs/herdr/config.toml`, gives herdr Zellij's Alt
 keys. From the Mac, `pml-dev zellij` attaches to the dev server's Zellij
-session and `pml-dev herdr` to its herdr (see `pml-dev --help`). Each `hm switch` also installs herdr's Claude Code, Codex and OMP
+session. Each `hm switch` also installs Herdr TUI's Claude Code, Codex and OMP
 integrations (`hm/programs/herdr.nix`), so herdr can resume their sessions
 after a server restart; `~/.codex-me` stays without them.
 
-The profile also installs Herdr Core (`hc`), the terminal server the native
-Herdr mobile app reaches over SSH. Home Manager links `~/.local/bin/herdr-core`
-for SSH commands whose PATH omits Nix. Herdr TUI (`herdr`) owns its own workspaces
-and panes. To work on a new Core agent from both clients, run
-`hc run --bg --name my-agent -- codex` in the project directory, then
-`hc attach my-agent` in a TUI pane. Open the same terminal on the phone.
+From the Mac, `pml-dev herdr` opens the dev server's Herdr Core terminal
+picker over SSH. Select a terminal to attach and press `Ctrl+\` to detach.
+The native Herdr mobile app connects to the same Core server over SSH and
+can open the same terminal by name. Home Manager links `~/.local/bin/herdr-core`
+for SSH commands whose PATH omits Nix. To start a new agent in Core, run
+`hc run --bg --name my-agent -- codex` in its project directory on the server.
 Each program has its own upstream release pin. Run `bump-herdr tui` or
 `bump-herdr core`, review the changed pin, then run `hm switch`. Either
 command also accepts a release number. The TUI uses the nixpkgs build recipe

@@ -22,7 +22,7 @@ cat >"$stubs/stdin"
 EOF
   chmod +x "$stubs/$tool"
 done
-# The Mac's herdr client, which `herdr` runs last; it keeps $stubs/stdin.
+# Record any accidental invocation of the standalone Herdr TUI.
 cat >"$stubs/herdr" <<EOF
 #!/usr/bin/env bash
 printf '%s\n' herdr "\$@" >"$stubs/argv"
@@ -228,27 +228,24 @@ DEVSERVER_SESSION=-f run zellij
 ok "a DEVSERVER_SESSION that is no session name refuses without connecting" \
   "$([[ $status == 1 && -z $argv ]] && echo true)"
 
-herdr_attach_calls() {
-  printf '%s\n' ssh "${1:-pml-dev}" 'exec ~/.nix-profile/bin/fish -l' \
-    herdr --remote "${1:-pml-dev}" --remote-keybindings server
+herdr_core_call() {
+  printf '%s\n' ssh -t "${1:-pml-dev}" 'exec ~/.local/bin/herdr-core'
 }
 
 run herdr
-ok "herdr starts a missing server from a login Fish, then attaches with the server's keys" \
-  "$([[ $status == 0 && $calls == "$(herdr_attach_calls)" ]] && echo true)"
-ok "the login Fish starts the server only when none runs, detached, and waits for it" \
-  "$([[ $stdin == *"if not herdr status | string match -q '*status: running*'"* && $stdin == *'setsid -f herdr server </dev/null >/dev/null 2>&1'* && $stdin == *'sleep 0.1'* ]] && echo true)"
+ok "herdr opens the remote Core terminal picker with one interactive SSH connection" \
+  "$([[ $status == 0 && $calls == "$(herdr_core_call)" && -z $stdin ]] && echo true)"
 run herdr pml
 ok "herdr refuses a session name without connecting" \
   "$([[ $status == 1 && -z $calls ]] && echo true)"
 touch "$stubs/fail"
 run herdr
-ok "herdr stops when the server cannot be reached, before attaching" \
-  "$([[ $status != 0 && $calls == "$(printf '%s\n' ssh pml-dev 'exec ~/.nix-profile/bin/fish -l')" ]] && echo true)"
+ok "herdr returns the SSH exit status when the server cannot be reached" \
+  "$([[ $status == 255 && $calls == "$(herdr_core_call)" ]] && echo true)"
 rm "$stubs/fail"
 DEVSERVER_HOST=devbox run herdr
 ok "DEVSERVER_HOST also names the server for herdr" \
-  "$([[ $status == 0 && $calls == "$(herdr_attach_calls devbox)" ]] && echo true)"
+  "$([[ $status == 0 && $calls == "$(herdr_core_call devbox)" ]] && echo true)"
 
 echo "$passed passed, $failed failed"
 ((failed == 0))

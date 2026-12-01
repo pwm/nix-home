@@ -71,13 +71,13 @@
     "alt-right": "tab.next",
     "alt-up": "space.prev",
     "alt-down": "space.next",
-    "alt-i": {
+    "alt-shift-left": {
       "command": "tab.move",
       "args": {
         "by": -1
       }
     },
-    "alt-o": {
+    "alt-shift-right": {
       "command": "tab.move",
       "args": {
         "by": 1

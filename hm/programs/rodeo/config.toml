@@ -62,8 +62,10 @@ next_tab = ["prefix+n", "alt+right"]
 # moves on these keys also have ctrl+j/k, as Rodeo has no lock mode.
 previous_workspace = "alt+up"
 next_workspace = "alt+down"
-move_tab_previous = "alt+i"
-move_tab_next = "alt+o"
+# With shift, the same arrows move instead of switch: alt+shift+left/right
+# move the tab one place, as alt+shift+up/down move the workspace (below)
+move_tab_previous = "alt+shift+left"
+move_tab_next = "alt+shift+right"
 
 # zellij's ctrl+n resize mode; the bar at the bottom shows its keys
 resize_mode = ["prefix+r", "ctrl+n"]

@@ -7,7 +7,7 @@
 # is skipped. The override variables are cleared so the install always targets
 # ~/.claude, ~/.codex and ~/.omp/agent, never the personal ~/.codex-me.
 { pkgs }:
-{ lib, ... }:
+{ config, lib, ... }:
 {
   # Both clients understand the same built-in actions and sidebar settings.
   # Rodeo runs shell bindings on the focused pane's Core machine.
@@ -15,6 +15,7 @@
     let tui = builtins.fromTOML (builtins.readFile ./herdr/config.toml);
     in (pkgs.formats.toml { }).generate "rodeo-config.toml" {
       inherit (tui) ui;
+      terminal.default_shell = "${config.home.homeDirectory}/.nix-profile/bin/fish";
       keys = (builtins.removeAttrs tui.keys [ "command" ]) // {
         command = [
           {

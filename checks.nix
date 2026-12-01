@@ -60,6 +60,9 @@ let
     assert builtins.hasAttr "herdr-core/config.toml" cfg.xdg.configFile;
     assert builtins.hasAttr "herdr-app/keys.json" cfg.xdg.configFile
       == (desktop && pkgs.stdenv.hostPlatform.isDarwin);
+    assert builtins.all
+      (dir: builtins.hasAttr "herdr-app/mods/${dir}/main.js" cfg.xdg.configFile
+        == (desktop && pkgs.stdenv.hostPlatform.isDarwin)) [ "move-space-up" "move-space-down" ];
     assert !(builtins.hasAttr "herdrIntegrations" cfg.home.activation);
     assert builtins.hasAttr ".local/bin/herdr-core" cfg.home.file;
     assert builtins.hasAttr "alacrittyPrivacyReminder" cfg.home.activation

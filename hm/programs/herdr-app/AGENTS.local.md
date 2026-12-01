@@ -24,6 +24,13 @@ upgrade. Add them by hand.
 These Rodeo keys have no app command yet:
 
 - `alt+=` and `alt+-` (grow or shrink the pane on all sides): drag a divider.
-- `alt+shift+up` and `alt+shift+down` (move the workspace): drag the space in
-  the sidebar.
 - `ctrl+n` (resize mode), `prefix+;` (last pane) and detach.
+
+`alt-shift-up` and `alt-shift-down` move the shown space one place in the
+sidebar, as in Rodeo. `space.move` takes only a position, so each key opens a
+one-shot mod with `mod.open` (`mods/move-space-up/` and `mods/move-space-down/`),
+which moves the space and closes itself. Both are built from
+`~/nix-home/hm/programs/herdr-app/move-space.js`.
+
+`settings.json` sets `telemetry` to `false`: the app sends no anonymous usage
+data.

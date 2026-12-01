@@ -111,9 +111,11 @@ the Herdr TUI (retired on 2026-12-01). [Herdr Core](https://herdr.dev/core/) · 
 The Herdr Mac app is a manual install that updates itself. Its config folder is
 `~/.config/herdr-app/`. Home Manager links only its `keys.json`,
 `settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with
-Rodeo's Zellij Alt keys and the right Option key as Alt. The app's Settings
-screen and zoom keys cannot save there. `AGENTS.local.md` lists the Rodeo keys
-that have no app command.
+Rodeo's Zellij Alt keys and the right Option key as Alt. Anonymous usage data
+is off (`"telemetry": false`). The app's Settings screen and zoom keys cannot
+save there. `Alt+Shift+Up` and `Alt+Shift+Down` move the shown workspace, as in
+Rodeo, through two small app mods built from `move-space.js`.
+`AGENTS.local.md` lists the Rodeo keys that have no app command.
 
 Rodeo owns agent notifications: the priority sidebar puts agents needing input
 first, desktop banners wait one second, and sounds are off. Mac profiles

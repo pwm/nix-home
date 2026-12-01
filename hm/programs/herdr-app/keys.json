@@ -71,6 +71,8 @@
     "alt-right": "tab.next",
     "alt-up": "space.prev",
     "alt-down": "space.next",
+    "alt-shift-up": "mod.open:move-space-up",
+    "alt-shift-down": "mod.open:move-space-down",
     "alt-shift-left": {
       "command": "tab.move",
       "args": {

@@ -69,11 +69,13 @@ with pkgs; [
   restish
   ripgrep
   rodeo
+  # -I keeps the script's folder, /nix/store itself, out of the import path:
+  # Python would list its tens of thousands of entries on every key press.
   (writeShellScriptBin "rodeo-resize" ''
-    exec ${python3}/bin/python3 ${../../libexec/rodeo-resize.py} ${herdr-core}/bin/hc "$@"
+    exec ${python3}/bin/python3 -I ${../../libexec/rodeo-resize.py} ${herdr-core}/bin/hc "$@"
   '')
   (writeShellScriptBin "rodeo-move-workspace" ''
-    exec ${python3}/bin/python3 ${../../libexec/rodeo-move-workspace.py} ${herdr-core}/bin/hc "$@"
+    exec ${python3}/bin/python3 -I ${../../libexec/rodeo-move-workspace.py} ${herdr-core}/bin/hc "$@"
   '')
   scc
   sd

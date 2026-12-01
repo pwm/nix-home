@@ -75,13 +75,20 @@ Rodeo, `set -U zellij_autostart off` stops new terminals from starting Zellij,
 and `set -U zellij_autostart on` starts it again. Neither needs `hm switch`.
 
 Rodeo is the terminal client for Herdr Core, on the Mac and on the dev server.
-Run `rodeo` for the Mac's own Core workspaces. Its sidebar also lists the
-machines that the Mac's Core knows, such as pml-dev. For a live window into
-the dev server's Core workspaces, run `pml-dev rodeo`
-on the Mac. It runs Rodeo on the server over SSH. The equivalent command is
-`ssh -t pml-dev '~/.nix-profile/bin/rodeo'`. New workspaces, tabs and splits
-are saved on the server and appear in Herdr's native app when connected to
-that machine. Detach with `Ctrl+b` then `d`. The agents keep running.
+On the Mac, run `rodeo`. Its sidebar shows the Mac's own Core workspaces and
+those of every machine the Mac's Core knows, such as pml-dev, so one window
+covers both. Agents on pml-dev then also get Mac banners, and Ctrl+V pastes a
+Mac screenshot into them. Workspaces, tabs and splits are saved in each
+machine's Core and appear in Herdr's native app too. Detach with `Ctrl+b` then
+`d`. The agents keep running.
+
+The Mac's Core keeps its machines in
+`~/.local/state/herdr-core/default/machines.json`, outside Home Manager,
+because Core writes that file. pml-dev was added there by the Herdr Mac app and
+is reached through the `pml-dev` alias in `~/.ssh/config`. `hc machine ls`
+lists the machines, and `hc machine add pml-dev` adds it again if it is
+missing. As a fallback, `pml-dev rodeo` runs Rodeo on the server over SSH,
+like `ssh -t pml-dev '~/.nix-profile/bin/rodeo'`.
 Home Manager builds Rodeo's config from `hm/programs/rodeo/config.toml`, with
 Zellij's Alt keys and the agent sidebar settings. New panes start the Nix Fish,
 because the account's login shell is zsh on the Mac and bash on the server.

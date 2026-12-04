@@ -13,3 +13,16 @@ model_list:
         thinking:
           type: enabled
           clear_thinking: false
+  - model_name: glm-5.4
+    litellm_params:
+      model: zai/glm-5.4
+      api_key: os.environ/ZAI_API_KEY
+      # Same text parameters as GLM-5.3: forced reasoning, efforts low, high
+      # and max. Z.ai's default clear_thinking is false from GLM-5.4 on; it is
+      # set anyway, so both models keep reasoning across tool-call turns.
+      allowed_openai_params:
+        - reasoning_effort
+      extra_body:
+        thinking:
+          type: enabled
+          clear_thinking: false

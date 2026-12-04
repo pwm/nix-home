@@ -424,7 +424,7 @@ hash. If anything fails,
 instead, e.g. `bump-omp 18.5.1`. A release without digests stops the bump. Then
 update `pkgs/omp.nix` by hand from that release's assets.
 
-### OMP models: local Inkling 2 Mini or GLM-5.3
+### OMP models: local Inkling 2 Mini or GLM-5.4
 
 `hm/programs/omp/models.yml` (deployed to `~/.omp/agent/models.yml`) lists
 three providers:
@@ -436,15 +436,20 @@ three providers:
   `http://127.0.0.1:12121/v1`. OMP reads oMLX's API key from
   `~/.omlx/settings.json` for each request. Its `contextWindow` is 65536, the
   same as `max_context_window` in `~/.omlx/model_settings.json`.
-- `litellm/glm-5.3`: Z.ai's GLM-5.3 through the local LiteLLM gateway, at
-  `http://127.0.0.1:4000/v1`.
+- `litellm/glm-5.4` and `litellm/glm-5.3`: Z.ai's GLM-5.4 and GLM-5.3
+  through the local LiteLLM gateway, at `http://127.0.0.1:4000/v1`. Both have
+  forced thinking with the efforts `low`, `high` and `max`, a 1M context and
+  128K output. `hm/programs/litellm/config.yaml` maps each name to Z.ai. To add
+  a new GLM model, copy both entries, run `hm switch`, then restart the
+  gateway (`litellm-ctl stop`, `litellm-ctl start`): it reads its config only
+  at start.
 
 `~/.omp/agent/config.yml` sets the model of each role. OMP owns that file and
 writes to it, so it is not in this repository. It is set up fully local: every
 role, and the `security-reviewer` agent, uses `llama/inkling-2-mini`, at
 `medium` thinking, except the quick roles `smol`, `commit` and `tiny` at `low`.
-The GLM setup is kept in `~/.omp/agent/config-glm.yml`, and `--config` loads it
-on top for one run:
+The GLM setup (every role on `litellm/glm-5.4` at `max`) is kept in
+`~/.omp/agent/config-glm.yml`, and `--config` loads it on top for one run:
 
 ```
 # Local on llama.cpp (the default): no LiteLLM needed

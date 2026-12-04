@@ -24,6 +24,26 @@ providers:
           reasoningContentField: reasoning_content
           requiresReasoningContentForToolCalls: true
           allowsSyntheticReasoningContentForToolCalls: false
+      - id: glm-5.4
+        name: GLM-5.4 (LiteLLM)
+        input: [text]
+        contextWindow: 1000000
+        maxTokens: 131072
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, high, max]
+          defaultLevel: max
+          requiresEffort: true
+        compat:
+          supportsStore: false
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+          maxTokensField: max_tokens
+          thinkingFormat: openai
+          reasoningContentField: reasoning_content
+          requiresReasoningContentForToolCalls: true
+          allowsSyntheticReasoningContentForToolCalls: false
   # oMLX (Apple MLX engine), the alternative to llama: llm-engine use omlx,
   # then omp-omlx. Its server needs an API key; OMP reads it from oMLX's own
   # settings for each request, so no key is in this repository. oMLX passes

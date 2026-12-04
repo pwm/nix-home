@@ -93,7 +93,7 @@ with pkgs; [
   zellij
   zenith
 ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
-  # Rodeo's silent desktop banners (it falls back to osascript without it).
+  # Herdr Mac app banners: the toast-macos mod (hm/xdg) uses its store path.
   terminal-notifier
   # Linux keeps the distribution's ssh: it matches /etc/ssh/ssh_config (nixpkgs'
   # openssh warns on every connection about Ubuntu's GSSAPIAuthentication) and

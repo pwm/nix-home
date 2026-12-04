@@ -117,7 +117,8 @@ the Herdr TUI (retired on 2026-12-01). [Herdr Core](https://herdr.dev/core/) · 
 
 The Herdr Mac app is a manual install that updates itself. Its config folder is
 `~/.config/herdr-app/`. Home Manager links only its `keys.json`,
-`settings.json` and `AGENTS.local.md` from `hm/programs/herdr-app/`, with
+`settings.json` and `AGENTS.local.md`, the `main-banners` layout and a few mods
+from `hm/programs/herdr-app/`, with
 Rodeo's Zellij Alt keys and the right Option key as Alt. Anonymous usage data
 is off (`"telemetry": false`). The app's Settings screen and zoom keys cannot
 save there. `Alt+Shift+Up` and `Alt+Shift+Down` move the shown workspace, and
@@ -126,12 +127,26 @@ one-shot app mods built from `move-space.js` and `resize-pane.js`. The pane
 mods run `rodeo-resize`.
 `AGENTS.local.md` lists the Rodeo keys that have no app command.
 
-Rodeo owns agent notifications: the priority sidebar puts agents needing input
-first, desktop banners wait one second, and sounds are off. Mac profiles
-include `terminal-notifier`, which the Mac's own Rodeo uses for its banners.
-`pml-dev rodeo` runs Rodeo on the server, which tries `notify-send` there;
-banners from it have not been tested. Disable the agents' own notifications
-manually on each machine, keeping their other settings:
+The Herdr Mac app owns agent notifications. Its `main` layout shows them only
+as a note in the window's corner. So nix-home adds the `main-banners` layout, a
+copy of `main` whose toast is the `toast-macos` mod
+(`hm/programs/herdr-app/toast-macos.js`). The mod draws the same note. While
+Herdr is not the frontmost app, it also sends a macOS banner through
+`terminal-notifier`, which Mac profiles include. A click on the banner opens
+Herdr and runs the note's action (for an agent: go to it). Sounds stay off.
+Switch to the layout once:
+
+```
+herdr-app do layout.switch '{"name":"main-banners"}'
+```
+
+The app never updates a copied layout, so `main-banners` keeps the structure
+of app 0.1.20's `main`; the mods it uses still update. To take a newer `main`,
+clone it (`herdr-app do layout.clone '{"name":"main","as":"main-new"}'`), add
+`"toast": "toast-macos"` at its root, and use that file as
+`hm/programs/herdr-app/layouts/main-banners.json`. Rodeo sends no
+notifications (its default). Disable the agents' own notifications manually on
+each machine, keeping their other settings:
 
 - In `~/.claude/settings.json`, set the top-level `"preferredNotifChannel"` to
   `"notifications_disabled"`.
@@ -140,11 +155,10 @@ manually on each machine, keeping their other settings:
 
 Home Manager does not manage these notification preferences; `~/.codex-me`
 stays separate. Restart or resume an already-running Codex to pick up its
-notification setting. Rodeo reads the config of the machine it runs on. After
-`hm switch`, reload an open Rodeo with `Ctrl+b` then `Shift+r`.
+notification setting.
 
 On the Mac, an outer Alacritty shell disables bell-triggered Dock bouncing at
-startup (terminal mode 1042). Rodeo's desktop banners still work. For an already
+startup (terminal mode 1042). For an already
 open window, run `printf '\033[?1042l'` in its local shell outside Rodeo or SSH.
 A full terminal reset can restore bouncing; run the command again if needed.
 

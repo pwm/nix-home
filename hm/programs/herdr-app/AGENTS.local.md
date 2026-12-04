@@ -5,8 +5,10 @@ date: 2026-12-01
 
 # Herdr app on this Mac
 
-Home Manager owns `keys.json`, `settings.json` and this file. They are
-read-only links into the Nix store. Edit them in
+Home Manager owns `keys.json`, `settings.json`, this file, the layout
+`layouts/main-banners.json` and the mods `move-space-up`, `move-space-down`,
+`pane-grow`, `pane-shrink` and `toast-macos`. They are read-only links into
+the Nix store. Edit them in
 `~/nix-home/hm/programs/herdr-app/`, then run `hm switch`. The Settings screen
 and the zoom keys cannot save here.
 
@@ -43,3 +45,11 @@ which changes the split sizes in that machine's Core layout.
 data. It also sets the terminal font to JetBrains Mono at 16, as in Alacritty.
 A running app did not apply these after `hm switch` replaced the link (keys
 did); quit and reopen it (Cmd+Q) after changing them.
+
+The shown layout is `main-banners`, a clone of the shipped `main` (from
+0.1.20) whose root sets `"toast": "toast-macos"`. The `toast-macos` mod
+(`~/nix-home/hm/programs/herdr-app/toast-macos.js`) draws the shipped corner
+note and, while Herdr is not the frontmost app, also sends a macOS banner with
+terminal-notifier; a click on it runs the note's action through `herdr-app do`.
+The app never updates a clone: to take a newer `main`, clone it, add the
+`toast` key and replace the file in nix-home.

@@ -19,7 +19,20 @@ let
     oneShotMod "move-space-up" moveSpace "" ""
     // oneShotMod "move-space-down" moveSpace "const step = -1;" "const step = 1;"
     // oneShotMod "pane-grow" resizePane "" ""
-    // oneShotMod "pane-shrink" resizePane ''const mode = "grow";'' ''const mode = "shrink";'';
+    // oneShotMod "pane-shrink" resizePane ''const mode = "grow";'' ''const mode = "shrink";''
+    // {
+      # The toast of the main-banners layout: Herdr's notifications also as
+      # macOS banners, through terminal-notifier's store path.
+      "herdr-app/mods/toast-macos/main.js".text =
+        builtins.replaceStrings [ ''const NOTIFIER = "terminal-notifier";'' ]
+          [ ''const NOTIFIER = "${pkgs.terminal-notifier}/bin/terminal-notifier";'' ]
+          (builtins.readFile ../programs/herdr-app/toast-macos.js);
+      "herdr-app/mods/toast-macos/mod.json".text = builtins.toJSON { place = "none"; };
+      # A clone of the app's main layout (0.1.20) that names toast-macos as its
+      # toast. Clones are never updated by the app.
+      "herdr-app/layouts/main-banners.json".source =
+        ../programs/herdr-app/layouts/main-banners.json;
+    };
 in
 {
   enable = true;

@@ -21,12 +21,8 @@ rows = [
   ["terminal_title_stripped"],
 ]
 
-# Desktop banners after one second. On the Mac, Rodeo tries terminal-notifier
-# first, then osascript.
-[ui.toast]
-delivery = "system"
-delay_seconds = 1
-
+# No notices: the Herdr Mac app shows agent notifications now (Rodeo's default
+# toast delivery is "off"). Rodeo's sounds are on by default.
 [ui.sound]
 enabled = false
 

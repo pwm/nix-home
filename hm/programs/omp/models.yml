@@ -102,3 +102,25 @@ providers:
           maxTokensField: max_tokens
           thinkingFormat: openai
           reasoningContentField: reasoning_content
+      # Qwen4's template accepts only the efforts xhigh, high, low and off,
+      # and refuses any other. The effort is always sent (a missing one is
+      # high), so OMP's "off" sends low. Serve it with:
+      # llm-engine use llama qwen4-35b-a3b
+      - id: qwen4-35b-a3b
+        name: Qwen4 35B-A3B (local llama.cpp)
+        input: [text]
+        contextWindow: 131072
+        maxTokens: 32768
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, high, xhigh]
+          defaultLevel: high
+          requiresEffort: true
+        compat:
+          supportsStore: false
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+          maxTokensField: max_tokens
+          thinkingFormat: openai
+          reasoningContentField: reasoning_content

@@ -443,9 +443,11 @@ update `pkgs/omp.nix` by hand from that release's assets.
 `hm/programs/omp/models.yml` (deployed to `~/.omp/agent/models.yml`) lists
 three providers:
 
-- `llama/inkling-2-mini`: the local llama.cpp server of `~/work/local-llm`, at
-  `http://127.0.0.1:11434/v1`. Its `contextWindow` must match that model's
-  `CTX` there (131072).
+- `llama/inkling-2-mini` and `llama/qwen4-35b-a3b`: the local llama.cpp
+  server of `~/work/local-llm`, at `http://127.0.0.1:11434/v1`. It serves one
+  model at a time (`llm-engine use llama qwen4-35b-a3b` for Qwen4). Each
+  `contextWindow` must match that model's `CTX` there (131072). Qwen4 accepts
+  only the efforts `low`, `high` and `xhigh`.
 - `omlx/Inkling-2-Mini-oQ4e-mtp`: the same model on oMLX (Apple MLX), at
   `http://127.0.0.1:12121/v1`. OMP reads oMLX's API key from
   `~/.omlx/settings.json` for each request. Its `contextWindow` is 65536, the
@@ -469,6 +471,10 @@ The GLM setup (every role on `litellm/glm-5.4` at `max`) is kept in
 # Local on llama.cpp (the default): no LiteLLM needed
 llm-engine use llama
 omp
+
+# Qwen4 on llama.cpp (stop Inkling first: llm-engine stop)
+llm-engine use llama qwen4-35b-a3b
+omp-qwen4           # omp --config ~/.omp/agent/config-qwen4.yml
 
 # Local on oMLX
 llm-engine use omlx
@@ -497,6 +503,10 @@ about 49k, keeping its default reserve of 16384 tokens) and
 (`memory_guard_tier: custom`). `~/.omp/agent/config-omlx.yml` is a copy of
 `config.yml` with each role on `omlx/Inkling-2-Mini-oQ4e-mtp` at the same
 thinking level; make it again after changing the roles in `config.yml`.
+`~/.omp/agent/config-qwen4.yml` holds only the roles: each on
+`llama/qwen4-35b-a3b` at `low`, like `config.yml`. Use `omp-qwen4`, not
+plain `omp`, while Qwen4 runs: plain `omp` asks for Inkling, and Qwen4's
+template refuses Inkling's efforts `minimal`, `medium` and `max`.
 
 `litellm-ctl start|status|stop` (in `bin/`) runs the gateway in a detached
 Screen session. It reads the Z.ai key from `~/.config/litellm/env` (mode 600,

@@ -18,7 +18,8 @@
 #
 # Then run OMP: plain `omp` uses llama-server (llama/inkling-2-mini), and
 # `omp-omlx` (omp --config ~/.omp/agent/config-omlx.yml) uses oMLX
-# (omlx/Inkling-2-Mini-oQ4e-mtp). See readme.md, "OMP models".
+# (omlx/Inkling-2-Mini-oQ4e-mtp). For `use llama qwen4-35b-a3b`, run
+# `omp-qwen4` (~/.omp/agent/config-qwen4.yml). See readme.md, "OMP models".
 #
 # Environment: LOCAL_LLM_DIR (default ~/work/local-llm), LLAMA_PORT (default
 # 11434), OMLX_MODEL (default Inkling-2-Mini-oQ4e-mtp), OMLX_SETTINGS (default
@@ -152,12 +153,22 @@ stop_omlx() {
   die "oMLX still runs after 30 s; check it with: pgrep -lx omlx-server"
 }
 
+# The OMP command for the model that llama-server serves: Qwen4 has its own
+# role overlay, because plain omp asks for Inkling at efforts Qwen4 refuses.
+omp_for_llama() {
+  if [[ " $(llama_model) " == *" qwen4-35b-a3b "* ]]; then
+    echo omp-qwen4
+  else
+    echo omp
+  fi
+}
+
 status() {
   local rc=1 n=0
   if llama_running; then
     if llama_ready; then
       echo "llama-server: ready at $llama_url/v1, model: $(llama_model), busy slots: $(llama_busy)"
-      echo "  OMP: omp"
+      echo "  OMP: $(omp_for_llama)"
       n=$((n + 1))
     else
       echo "llama-server: running, not ready yet (loading?)"
@@ -207,7 +218,7 @@ use_llama() {
     done
     llama_ready || die "llama-server is not ready after 300 s; see $local_llm/logs/llama.log"
   fi
-  echo "Ready: llama-server ($(llama_model)) at $llama_url/v1. Run OMP with: omp"
+  echo "Ready: llama-server ($(llama_model)) at $llama_url/v1. Run OMP with: $(omp_for_llama)"
 }
 
 use_omlx() {

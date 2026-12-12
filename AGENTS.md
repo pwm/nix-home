@@ -72,10 +72,12 @@ repository. Never put it in the repository.
 
 Switch the local engine that serves Inkling 2 Mini to OMP on the Mac (one at a
 time; `use` waits until the model is ready and refuses to stop a busy engine
-unless `FORCE=1`), then run `omp` (llama) or `omp-omlx` (oMLX):
+unless `FORCE=1`), then run `omp` (llama) or `omp-omlx` (oMLX). Qwen4-35B-A3B
+runs only on llama; stop Inkling first, then run `omp-qwen4`:
 ```
 llm-engine use llama
 llm-engine use omlx
+llm-engine use llama qwen4-35b-a3b
 llm-engine status
 llm-engine stop
 ```
@@ -133,7 +135,7 @@ tests/devserver-check.sh
 - `bin/hm-run` - Wrapper that sets NIX_PATH from niv sources before running home-manager
 - `pkgs/omp.nix` - Pinned official macOS/Linux binaries, with Linux-only ELF fixups; `bin/bump-omp` updates the pin
 - `hm/programs/omp/models.yml` - OMP's provider registry, deployed to `~/.omp/agent/models.yml`: `litellm` (GLM-5.4 and GLM-5.3 through the LiteLLM gateway, each also listed in `hm/programs/litellm/config.yaml`; restart the gateway after a change), `llama` (the local llama.cpp server of `~/work/local-llm`; its `contextWindow` must match that model's `CTX` there) and `omlx` (the same model on oMLX; its API key is read from `~/.omlx/settings.json` at request time, never stored here; `contextWindow` 65536 must match `max_context_window` in `~/.omlx/model_settings.json`)
-- `bin/llm-engine` - Mac switch between the two local engines (llama-server through `~/work/local-llm/llama`, oMLX through `omlx`): `status`, `use llama [MODEL]`, `use omlx`, `stop`; passes oMLX's key to curl on stdin, never on a command line. The Fish alias `omp-omlx` (`hm/programs/fish.nix`, Darwin only) runs OMP with `~/.omp/agent/config-omlx.yml`
+- `bin/llm-engine` - Mac switch between the two local engines (llama-server through `~/work/local-llm/llama`, oMLX through `omlx`): `status`, `use llama [MODEL]`, `use omlx`, `stop`; passes oMLX's key to curl on stdin, never on a command line. The Fish aliases `omp-omlx` and `omp-qwen4` (`hm/programs/fish.nix`, Darwin only) run OMP with `~/.omp/agent/config-omlx.yml` and `~/.omp/agent/config-qwen4.yml`
 - `bin/litellm-start` - Runs the LiteLLM gateway in the foreground with `hm/programs/litellm/config.yaml` (deployed to `~/.config/litellm/config.yaml`); needs `ZAI_API_KEY` in the environment
 - `bin/litellm-ctl` - Runs `litellm-start` in the detached Screen session `litellm` (start, stop, status); passes only `ZAI_API_KEY` (and `ZAI_API_BASE`, if set) from `~/.config/litellm/env` (`LITELLM_KEY_FILE`), through the environment, never on a command line; logs to `~/.local/state/litellm/litellm.log`. The dev server uses `devserver/user/litellm-session.sh` instead
 - `hm/programs/herdr-app/` - The Herdr Mac app's `keys.json`, `settings.json` (telemetry off) and `AGENTS.local.md`, linked into `~/.config/herdr-app/` on the Mac desktop only (the app writes the rest of that folder); `layouts/main-banners.json`, a clone of the app's `main` layout (0.1.20, never updated by the app) whose `toast` is the `toast-macos` mod built from `toast-macos.js`, which draws the shipped corner note and, while Herdr is not frontmost, sends a macOS banner through terminal-notifier's store path; plus `move-space.js` and `resize-pane.js`, which `hm/xdg/default.nix` installs as the one-shot mods `move-space-up`/`move-space-down` (Alt+Shift+Up/Down; the app's `space.move` takes only a position) and `pane-grow`/`pane-shrink` (Alt+= and Alt+-; they run `rodeo-resize` on the space's machine, as the app gives mods no pane positions); `keys.json` is the app's defaults plus the Rodeo config's prefix-free keys, and `AGENTS.local.md` lists the Rodeo keys without an app command

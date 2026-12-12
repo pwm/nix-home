@@ -14,9 +14,9 @@
 { pkgs }:
 let
   # bin/bump-codex rewrites these three lines, keep their format.
-  version = "0.171.0";
-  srcHash = "sha256-Q0fxlAU4oJZOHJtsVVaJJ28XuupzpCYGO4IKn9TAwl0=";
-  cargoHash = "sha256-57GGsc4vgmQnnOXOPf2QaqrW8+02cpc/zotb8Y+rRio=";
+  version = "0.177.1";
+  srcHash = "sha256-n6pZ7ZZAmWEpQPSavk2SpHnJ85xKPnItNott/hgXn3A=";
+  cargoHash = "sha256-VhI0Y14sF+WoMW8TF6tJe1/Km1qcJ0P582tU1Z3zsqs=";
 
   src = pkgs.fetchFromGitHub {
     owner = "openai";

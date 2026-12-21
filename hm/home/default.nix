@@ -16,6 +16,7 @@
     ".claude/CLAUDE.md".source = ../programs/claude/CLAUDE.md;
     ".codex/AGENTS.md".source = ../programs/claude/CLAUDE.md;
     ".codex-me/AGENTS.md".source = ../programs/claude/CLAUDE.md;
+    ".gemini/AGENTS.md".source = ../programs/claude/CLAUDE.md;
     ".omp/agent/AGENTS.md".source = ../programs/claude/CLAUDE.md;
 
     # Deploy OMP's provider registry.

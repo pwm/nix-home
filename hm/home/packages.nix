@@ -1,6 +1,7 @@
 { pkgs, desktop }:
 with pkgs; [
   _1password-cli
+  antigravity-cli
   awscli2
   bash
   bat
@@ -32,6 +33,7 @@ with pkgs; [
   git
   glow
   gnupg
+  google-cloud-sdk
   graph-easy
   graphviz
   herdr-core

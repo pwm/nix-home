@@ -21,10 +21,14 @@ let
       names = map pkgs.lib.getName module.home.packages;
       has = name: builtins.elem name names;
       guiPackages = [ "vscode" "inkscape" "sqlitebrowser" "fira-code" "fira-code-symbols" "jetbrains-mono" ];
+      agentPackages = [ "antigravity-cli" "claude-code" "codex" "omp" ];
+      agy = pkgs.lib.findFirst (p: pkgs.lib.getName p == "antigravity-cli") null module.home.packages;
+      agyPin = pkgs.lib.importJSON ./pkgs/antigravity-cli.json;
       agentFiles = [
         ".claude/CLAUDE.md"
         ".codex/AGENTS.md"
         ".codex-me/AGENTS.md"
+        ".gemini/AGENTS.md"
         ".omp/agent/AGENTS.md"
       ];
       extensions = import ./hm/programs/vscode/extensions.nix { inherit pkgs; };
@@ -37,7 +41,12 @@ let
       zellijAutoStart = pkgs.lib.hasInfix "setup --generate-auto-start fish" cfg.programs.fish.interactiveShellInit;
     in
     assert cfg.home.homeDirectory == expectedHome;
-    assert builtins.all has [ "claude-code" "codex" "omp" "fff-mcp" "fish" "zellij" "herdr-core" "rodeo" "rodeo-resize" "rodeo-move-workspace" ];
+    assert builtins.all has agentPackages;
+    assert builtins.all has [ "fff-mcp" "fish" "google-cloud-sdk" "zellij" "herdr-core" "rodeo" "rodeo-resize" "rodeo-move-workspace" ];
+    assert agy.version == agyPin.version;
+    assert agy.src.url == agyPin.platforms.${system}.url;
+    assert agy.src.outputHash == agyPin.platforms.${system}.sha512;
+    assert !(cfg.home.sessionVariables ? AGY_ADC_AUTH);
     # The Herdr TUI is retired: Rodeo on Herdr Core replaced it on every machine.
     assert !builtins.any has [ "herdr" "herdr-resize" "herdr-move-workspace" ];
     assert builtins.all (name: has name == desktop) guiPackages;
@@ -90,7 +99,7 @@ let
       # the subset of fields asserted above. This still builds nothing.
       activation = evaluated.activationPackage.drvPath;
       agents = map (p: { inherit (p) name; derivation = p.drvPath; })
-        (builtins.filter (p: builtins.elem (pkgs.lib.getName p) [ "claude-code" "codex" "omp" ]) module.home.packages);
+        (builtins.filter (p: builtins.elem (pkgs.lib.getName p) agentPackages) module.home.packages);
     };
 in
 {

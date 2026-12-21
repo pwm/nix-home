@@ -10,7 +10,7 @@ includes = ["*.nix"]
 [formatter.shell]
 command = "shfmt"
 includes = ["*.sh", "bin/*", ".envrc"]
-excludes = ["bin/bump-herdr"] # Python
+excludes = ["bin/bump-agy", "bin/bump-herdr"] # Python
 options = [
   "-i",
   "2",  # indent 2

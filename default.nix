@@ -12,9 +12,8 @@ let
       (_final: _prev: {
         vscode = (import sources.vscode-nixpkgs-pin { inherit system; }).vscode;
       })
-      # Pin the coding agents to latest nixpkgs to get the latest versions.
-      # claude-code and codex go one step further and take their versions
-      # from upstream, see pkgs/claude-code.nix and pkgs/codex.nix.
+      # Antigravity CLI, Claude Code and Codex use the nixpkgs recipes
+      # with independent upstream release pins in pkgs/.
       # omp uses the official release binary, see pkgs/omp.nix.
       # Herdr Core and the Rodeo client have independent release pins.
       # Import the shared nixpkgs base once.
@@ -24,6 +23,7 @@ let
         in
         {
           inherit (agents) fff-mcp;
+          antigravity-cli = import ./pkgs/antigravity-cli.nix { pkgs = agents; };
           herdr-core = import ./pkgs/herdr-core.nix { pkgs = agents; };
           rodeo = import ./pkgs/rodeo.nix { pkgs = agents; };
           claude-code = import ./pkgs/claude-code.nix { pkgs = agents; };

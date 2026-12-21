@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Pin Antigravity CLI to a Google release. Run hm switch afterwards."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import tempfile
+import urllib.request
+
+PIN = Path(__file__).resolve().parents[1] / "pkgs" / "antigravity-cli.json"
+BASE = "https://storage.googleapis.com/antigravity-public/antigravity-cli"
+PLATFORMS = {
+    "aarch64-darwin": ("darwin-arm", "cli_mac_arm64.tar.gz"),
+    "aarch64-linux": ("linux-arm", "cli_linux_arm64.tar.gz"),
+    "x86_64-linux": ("linux-x64", "cli_linux_x64.tar.gz"),
+}
+
+
+def fetch(path):
+    with urllib.request.urlopen(f"{BASE}/{path}", timeout=30) as response:
+        return response.read()
+
+
+def release(version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError(f"expected a stable version, got {version!r}")
+    manifest = json.loads(fetch(f"{version}/manifest.json"))
+    if manifest["version"] != version:
+        raise ValueError(f"manifest describes {manifest['version']}, expected {version}")
+
+    platforms = {}
+    for system, (platform, filename) in PLATFORMS.items():
+        asset = manifest["platforms"][platform]
+        url, digest = asset["url"], asset["sha512"]
+        pattern = re.escape(f"{BASE}/{version}-") + r"[0-9]+" + re.escape(f"/{platform}/{filename}")
+        if not re.fullmatch(pattern, url):
+            raise ValueError(f"unexpected release URL for {platform}")
+        if not re.fullmatch("[0-9a-f]{128}", digest):
+            raise ValueError(f"invalid SHA-512 for {platform}")
+        platforms[system] = {"url": url, "sha512": digest}
+    return {"version": version, "platforms": platforms}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("version", nargs="?", help="e.g. 1.6.2 or v1.6.2, defaults to latest")
+    args = parser.parse_args()
+    if args.version is None:
+        version = fetch("latest").decode().strip()
+    else:
+        version = args.version.removeprefix("v")
+
+    pin = release(version)
+    # Google can publish a new build under the same version.
+    if PIN.exists() and json.loads(PIN.read_text()) == pin:
+        print(f"Antigravity CLI {version} is already pinned.")
+        return
+
+    with tempfile.TemporaryDirectory(dir=PIN.parent) as tmp:
+        path = Path(tmp) / PIN.name
+        path.write_text(json.dumps(pin, indent=2) + "\n")
+        path.chmod(0o644)
+        path.replace(PIN)
+    print(f"Pinned Antigravity CLI {version}. Apply with hm switch.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        sys.exit(f"bump-agy: {error}")

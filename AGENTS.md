@@ -46,6 +46,13 @@ Bump Claude Code to the latest upstream release (replaces `pkgs/claude-code-mani
 bump-claude
 ```
 
+Update Antigravity CLI (`agy`) independently. Run `bump-agy` for the latest
+Google release or pass a version. Review `pkgs/antigravity-cli.json`, then
+run `hm switch`.
+```
+bump-agy
+```
+
 Bump OMP to the latest upstream release (rewrites the version and checksums in `pkgs/omp.nix` from GitHub's asset digests, then run `hm switch`):
 ```
 bump-omp
@@ -128,6 +135,7 @@ tests/devserver-check.sh
 - `hm/programs/rodeo.nix` and `rodeo/config.toml` - Rodeo's config (keys, sidebar; no notifications, the Herdr Mac app sends them), built from the TOML file, and each machine's Core config (`~/.config/herdr-core/config.toml`), whose `shell` makes new panes start that machine's Nix Fish (a path in Rodeo's config would go to every machine Rodeo shows); the Herdr TUI is retired, so nix-home installs no `herdr` package, config or agent integrations
 - `hm/programs/alacritty-privacy.nix` - Mac desktop activation that warns, in the switch output and as a banner, when the Alacritty build changes, because macOS ties the Files & Folders (Dropbox) permission to one exact binary; it records the build in `~/.local/state/nix-home/alacritty-build` and stays silent on the first switch
 - `hm/home/packages.nix` - List of packages to install
+- `pkgs/antigravity-cli.nix` - Installs Google's `agy` binary from `pkgs/antigravity-cli.json`, updated by `bin/bump-agy`. The wrapper defaults to ADC and disables self-updates. Credentials stay outside Home Manager.
 - `pkgs/claude-code.nix` - Installs Claude Code from the upstream release manifest `pkgs/claude-code-manifest.zst.json` by overriding the nixpkgs derivation (see readme.md, "Coding agents")
 - `pkgs/codex.nix` - Builds codex from the upstream GitHub release tag by overriding the nixpkgs derivation (see readme.md, "Coding agents")
 - `nix/sources.nix` - Niv-generated file for pinned dependencies (do not edit manually)

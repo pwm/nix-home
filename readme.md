@@ -54,9 +54,9 @@ when rerun, so keep any manual additions before doing so.
 Keep the working checkout at `~/nix-home`: the shared shell adds that directory's
 `bin/` to `PATH` for commands such as `hm` and the package-update helpers.
 
-The headless profile includes Claude Code, Codex, OMP, Fish, Zellij, Neovim,
-direnv, the CLI tools and VS Code's remote extensions. It leaves out Alacritty,
-the VS Code desktop application, Zed, desktop fonts,
+The headless profile includes Antigravity CLI, Claude Code, Codex, OMP, Fish,
+Zellij, Neovim, direnv, the CLI tools and VS Code's remote extensions.
+It leaves out Alacritty, the VS Code desktop application, Zed, desktop fonts,
 Inkscape and SQLite Browser. The oMLX shim and Mac clipboard helper remain
 Mac-only. Agent login, mutable settings, MCP registration, conversations and
 memories are separate from this package installation and stay outside the Nix
@@ -291,16 +291,63 @@ niv update home-manager
 hm switch
 ```
 
+## Google Cloud and Gemini
+
+Both profiles install `gcloud` from the pinned `google-cloud-sdk` package.
+After `hm switch`, set up Application Default Credentials (ADC) on each
+machine where you run the application. Replace `PROJECT_ID` with the Google
+Cloud project ID.
+
+```bash
+gcloud config set project PROJECT_ID
+gcloud auth application-default login
+gcloud auth application-default set-quota-project PROJECT_ID
+```
+
+Over SSH, add `--no-launch-browser` to the login command. The project and
+credentials stay in `~/.config/gcloud/`, outside Home Manager.
+
+For Gemini through Vertex AI, the project needs `aiplatform.googleapis.com`
+enabled. If you need to enable it yourself, sign in to the CLI separately
+with `gcloud auth login`, then run
+`gcloud services enable aiplatform.googleapis.com --project=PROJECT_ID`.
+
 ## Coding agents
 
-Claude Code and Codex share a build-recipe pin that tracks
-nixpkgs `master`. Each has its own upstream release version in `pkgs/`.
-Update the build recipes with the following commands.
+Antigravity CLI, Claude Code and Codex each have their own upstream release
+pin in `pkgs/`. Their build recipes share a nixpkgs `master` pin. To update
+the recipes together, run the following commands.
 
 ```
 niv update claude-code-nixpkgs-pin -b master
 hm switch
 ```
+
+### Antigravity CLI
+
+To update `agy` on its own, run the following commands.
+
+```bash
+bump-agy
+hm switch
+```
+
+`bump-agy` reads Google's [latest CLI version](https://storage.googleapis.com/antigravity-public/antigravity-cli/latest)
+and release manifest. Pass a version such as `bump-agy 1.6.2` to select a
+specific release. The command checks each platform's archive URL and SHA-512
+checksum format before replacing `pkgs/antigravity-cli.json`. It also detects
+new builds of the same version. Review the pin before switching.
+
+`hm switch` downloads and verifies Google's binary for this machine.
+`pkgs/antigravity-cli.nix` reuses the nixpkgs installer and version check.
+The wrapper disables self-updates. Home Manager links the shared personal
+instructions to `~/.gemini/AGENTS.md`. Settings and credentials stay outside
+Home Manager.
+
+After [setting up ADC](#google-cloud-and-gemini), run `agy` in the project
+directory. Run `agy models` to list models without starting a conversation.
+The Nix wrapper sets `AGY_ADC_AUTH=true` by default for this CLI only.
+To turn it off for one run, use `env AGY_ADC_AUTH=false agy`.
 
 ### Claude Code from the upstream release manifest
 

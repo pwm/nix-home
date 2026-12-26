@@ -249,10 +249,7 @@
               "id": "agents",
               "type": "block",
               "content": {
-                "mod": "sheet-side",
-                "props": {
-                  "part": "agents"
-                }
+                "mod": "agents-with-ids"
               },
               "size": {
                 "weight": 1

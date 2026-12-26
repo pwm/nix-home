@@ -127,6 +127,13 @@ one-shot app mods built from `move-space.js` and `resize-pane.js`. The pane
 mods run `rodeo-resize`.
 `AGENTS.local.md` lists the Rodeo keys that have no app command.
 
+In the `main-banners` layout (below), each row of the app's Agents list ends
+with the terminal's Herdr ID, such as `t1x`, so you can name one agent to
+another (`hc send t1x "..."`). An agent on another machine shows the ID that its
+own machine uses. The `agents-with-ids` mod
+(`hm/programs/herdr-app/agents-with-ids.js`) is a copy of the app 0.1.21 list, so
+app updates do not change it.
+
 The Herdr Mac app owns agent notifications. Its `main` layout shows them only
 as a note in the window's corner. So nix-home adds the `main-banners` layout, a
 copy of `main` whose toast is the `toast-macos` mod
@@ -143,7 +150,8 @@ herdr-app do layout.switch '{"name":"main-banners"}'
 The app never updates a copied layout, so `main-banners` keeps the structure
 of app 0.1.20's `main`; the mods it uses still update. To take a newer `main`,
 clone it (`herdr-app do layout.clone '{"name":"main","as":"main-new"}'`), add
-`"toast": "toast-macos"` at its root, and use that file as
+`"toast": "toast-macos"` at its root, set the `agents` block's `content` to
+`{"mod": "agents-with-ids"}`, and use that file as
 `hm/programs/herdr-app/layouts/main-banners.json`. Rodeo sends no
 notifications (its default). Disable the agents' own notifications manually on
 each machine, keeping their other settings:

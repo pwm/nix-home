@@ -28,8 +28,12 @@ let
           [ ''const NOTIFIER = "${pkgs.terminal-notifier}/bin/terminal-notifier";'' ]
           (builtins.readFile ../programs/herdr-app/toast-macos.js);
       "herdr-app/mods/toast-macos/mod.json".text = builtins.toJSON { place = "none"; };
+      # The sidebar's Agents list with each terminal's id (t1x) in its row.
+      "herdr-app/mods/agents-with-ids/main.js".source = ../programs/herdr-app/agents-with-ids.js;
+      "herdr-app/mods/agents-with-ids/mod.json".text = builtins.toJSON { place = "none"; };
       # A clone of the app's main layout (0.1.20) that names toast-macos as its
-      # toast. Clones are never updated by the app.
+      # toast and agents-with-ids as its Agents list. Clones are never updated
+      # by the app.
       "herdr-app/layouts/main-banners.json".source =
         ../programs/herdr-app/layouts/main-banners.json;
     };

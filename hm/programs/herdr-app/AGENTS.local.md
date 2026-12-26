@@ -7,8 +7,8 @@ date: 2026-12-01
 
 Home Manager owns `keys.json`, `settings.json`, this file, the layout
 `layouts/main-banners.json` and the mods `move-space-up`, `move-space-down`,
-`pane-grow`, `pane-shrink` and `toast-macos`. They are read-only links into
-the Nix store. Edit them in
+`pane-grow`, `pane-shrink`, `toast-macos` and `agents-with-ids`. They are
+read-only links into the Nix store. Edit them in
 `~/nix-home/hm/programs/herdr-app/`, then run `hm switch`. The Settings screen
 and the zoom keys cannot save here.
 
@@ -52,4 +52,13 @@ The shown layout is `main-banners`, a clone of the shipped `main` (from
 note and, while Herdr is not the frontmost app, also sends a macOS banner with
 terminal-notifier; a click on it runs the note's action through `herdr-app do`.
 The app never updates a clone: to take a newer `main`, clone it, add the
-`toast` key and replace the file in nix-home.
+`toast` key, give the `agents` block the mod below, and replace the file in
+nix-home.
+
+The layout's `agents` block shows the `agents-with-ids` mod
+(`~/nix-home/hm/programs/herdr-app/agents-with-ids.js`): the shipped Agents list
+with each terminal's Herdr id (`t1x`) at the end of its row. The id is the one
+its own machine uses, so `pml-dev/t1x` shows as `t1x`. A mod can load only its
+own files, so this is a one-file copy of the agents part of `sheet-side` (from
+0.1.21), and the app does not update it. The rest of the sidebar is still the
+shipped `sheet-side`.
